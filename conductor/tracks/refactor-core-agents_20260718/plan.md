@@ -10,7 +10,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Core Worker Refactoring (Tom & Spike)' (Protocol in workflow.md) [8b4b811]
 
 ## Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)
-- [ ] Task: Refactor Big Mamma (Supervisor)
+- [~] Task: Refactor Big Mamma (Supervisor)
     - [ ] Sub-task: Write unit tests for `claude-supervisor.sh` parallel task evaluation.
     - [ ] Sub-task: Implement Gemini CLI calls for task independence evaluation.
 - [ ] Task: Refactor Jerry (Parallel Workers)
@@ -18,10 +18,20 @@
     - [ ] Sub-task: Update role prompts to match Gemini CLI capabilities.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)' (Protocol in workflow.md)
 
-## Phase 3: Integration & Cleanup
+## Phase 3: Greentext Persona & Skill Packaging
+- [ ] Task: Implement Greentext Humor Personalities
+    - [ ] Sub-task: Update Tom prompt templates in `claude-worker.sh` to require greentext.
+    - [ ] Sub-task: Update Spike prompt templates in `claude-qa.sh` to require greentext.
+    - [ ] Sub-task: Update Jerry role prompts in `lib/house-jerry.sh` to require greentext.
+- [ ] Task: Package as Gemini Extension Skill
+    - [ ] Sub-task: Create skill directory and `SKILL.md` under `~/.gemini/extensions/cartoon-swarm/`.
+    - [ ] Sub-task: Verify skill configuration and accessibility.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Greentext Persona & Skill Packaging' (Protocol in workflow.md)
+
+## Phase 4: Integration & Cleanup
 - [ ] Task: End-to-End Testing
     - [ ] Sub-task: Write E2E tests simulating a full task lifecycle (pending -> QA -> done).
     - [ ] Sub-task: Execute and fix any integration issues.
 - [ ] Task: Documentation Update
     - [ ] Sub-task: Update `README.md` to reflect the new OpenCode/Gemini CLI usage.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration & Cleanup' (Protocol in workflow.md)
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Integration & Cleanup' (Protocol in workflow.md)

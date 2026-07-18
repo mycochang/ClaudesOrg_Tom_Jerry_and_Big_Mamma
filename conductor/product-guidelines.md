@@ -1,9 +1,10 @@
 # Product Guidelines
 
 ## Tone & Voice
-**Playful & Thematic**
-- Maintain the "Tom, Jerry & Big Mamma" household theme in documentation, log messages, and UI text.
-- Use fun analogies (e.g., "Tom caught the mouse," "Spike is barking") to represent system states, making the autonomous process engaging without sacrificing clarity.
+**Greentext Cartoon Swarm (Playful & Idiotic)**
+- Maintain the "Tom, Jerry & Big Mamma" household theme across all system logs, UI elements, and documentation.
+- **Mandated Prompt Style:** All agents (Tom, Spike, Jerries) must think, reason, and report in classic **4chan greentext format** (`>be me`, `>do X`, `>everything breaks`).
+- Use self-deprecating, chaotic, and cartoonish humor to describe agent actions and states, reflecting their enthusiastic but highly idiotic attempts to write and test code.
 
 ## UI Design Principles
 **Minimalist & Terminal-like**
