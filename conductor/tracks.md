@@ -4,5 +4,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Refactor core agents from Claude Code to OpenCode/Gemini CLI**
+- [~] **Track: Refactor core agents from Claude Code to OpenCode/Gemini CLI**
   *Link: [./tracks/refactor-core-agents_20260718/](./tracks/refactor-core-agents_20260718/)*
