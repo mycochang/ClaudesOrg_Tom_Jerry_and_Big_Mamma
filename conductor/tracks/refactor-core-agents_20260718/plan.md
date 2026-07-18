@@ -1,13 +1,13 @@
 # Implementation Plan: Refactor core agents from Claude Code to OpenCode/Gemini CLI
 
-## Phase 1: Core Worker Refactoring (Tom & Spike)
+## Phase 1: Core Worker Refactoring (Tom & Spike) [checkpoint: 8b4b811]
 - [x] Task: Refactor Tom (Primary Worker) [5b63f9e]
     - [x] Sub-task: Write unit tests for `claude-worker.sh` command construction and output parsing.
     - [x] Sub-task: Implement execution of Gemini CLI in `claude-worker.sh` replacing Claude Code.
 - [x] Task: Refactor Spike (QA Enforcer) [232b655]
     - [x] Sub-task: Write unit tests for `claude-qa.sh` validation checks parsing.
     - [x] Sub-task: Implement Gemini CLI integration for tech stack detection and commands in `claude-qa.sh`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Core Worker Refactoring (Tom & Spike)' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Core Worker Refactoring (Tom & Spike)' (Protocol in workflow.md) [8b4b811]
 
 ## Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)
 - [ ] Task: Refactor Big Mamma (Supervisor)
