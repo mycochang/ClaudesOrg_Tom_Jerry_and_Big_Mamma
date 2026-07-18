@@ -1,0 +1,27 @@
+# Implementation Plan: Refactor core agents from Claude Code to OpenCode/Gemini CLI
+
+## Phase 1: Core Worker Refactoring (Tom & Spike)
+- [ ] Task: Refactor Tom (Primary Worker)
+    - [ ] Sub-task: Write unit tests for `claude-worker.sh` command construction and output parsing.
+    - [ ] Sub-task: Implement execution of Gemini CLI in `claude-worker.sh` replacing Claude Code.
+- [ ] Task: Refactor Spike (QA Enforcer)
+    - [ ] Sub-task: Write unit tests for `claude-qa.sh` validation checks parsing.
+    - [ ] Sub-task: Implement Gemini CLI integration for tech stack detection and commands in `claude-qa.sh`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Core Worker Refactoring (Tom & Spike)' (Protocol in workflow.md)
+
+## Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)
+- [ ] Task: Refactor Big Mamma (Supervisor)
+    - [ ] Sub-task: Write unit tests for `claude-supervisor.sh` parallel task evaluation.
+    - [ ] Sub-task: Implement Gemini CLI calls for task independence evaluation.
+- [ ] Task: Refactor Jerry (Parallel Workers)
+    - [ ] Sub-task: Write unit tests for Jerry specialization mapping.
+    - [ ] Sub-task: Update role prompts to match Gemini CLI capabilities.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)' (Protocol in workflow.md)
+
+## Phase 3: Integration & Cleanup
+- [ ] Task: End-to-End Testing
+    - [ ] Sub-task: Write E2E tests simulating a full task lifecycle (pending -> QA -> done).
+    - [ ] Sub-task: Execute and fix any integration issues.
+- [ ] Task: Documentation Update
+    - [ ] Sub-task: Update `README.md` to reflect the new OpenCode/Gemini CLI usage.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration & Cleanup' (Protocol in workflow.md)
