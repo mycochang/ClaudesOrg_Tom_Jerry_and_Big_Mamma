@@ -13,7 +13,7 @@
 - [x] Task: Refactor Big Mamma (Supervisor) [b076460]
     - [x] Sub-task: Write unit tests for `claude-supervisor.sh` parallel task evaluation.
     - [x] Sub-task: Implement Gemini CLI calls for task independence evaluation.
-- [ ] Task: Refactor Jerry (Parallel Workers)
+- [~] Task: Refactor Jerry (Parallel Workers)
     - [ ] Sub-task: Write unit tests for Jerry specialization mapping.
     - [ ] Sub-task: Update role prompts to match Gemini CLI capabilities.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)' (Protocol in workflow.md)
@@ -24,7 +24,7 @@
     - [ ] Sub-task: Update Spike prompt templates in `claude-qa.sh` to require greentext.
     - [ ] Sub-task: Update Jerry role prompts in `lib/house-jerry.sh` to require greentext.
 - [ ] Task: Package as Gemini Extension Skill
-    - [ ] Sub-task: Create skill directory and `SKILL.md` under `~/.gemini/extensions/cartoon-swarm/`.
+    - [ ] Sub-task: Create skill directory and `SKILL.md` under `~/.gemini/extensions/moar-jerry/`.
     - [ ] Sub-task: Verify skill configuration and accessibility.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Greentext Persona & Skill Packaging' (Protocol in workflow.md)
 

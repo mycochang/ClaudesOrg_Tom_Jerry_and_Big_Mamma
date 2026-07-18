@@ -10,7 +10,7 @@ Refactor the bash scripts and agent interactions in "The House" to use OpenCode 
 - Update prompts and specialized role JSON (`.house-jerry-specs.json` equivalents) to match the new CLI format.
 - Ensure the file-based IPC mechanism remains intact and functional.
 - **Greentext Personality:** Refactor the system prompts for Tom, Spike, and Jerries to mandate **4chan-style greentext** (`>be me`) reasoning and output logs.
-- **Skill Packaging:** Create a custom Gemini CLI Extension Skill (`cartoon-swarm`) so that any high-level AI agent can trigger and orchestrate this autonomous repository on command.
+- **Skill Packaging:** Create a custom Gemini CLI Extension Skill (`moar-jerry`) so that any high-level AI agent can trigger and orchestrate this autonomous repository on command.
 
 ## Out of Scope
 - Rewriting the Flask dashboard (it will continue to read the same status files).

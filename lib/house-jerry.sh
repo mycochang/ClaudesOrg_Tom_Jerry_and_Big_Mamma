@@ -15,6 +15,48 @@
 [[ -n "${_HOUSE_JERRY_LOADED:-}" ]] && return 0
 _HOUSE_JERRY_LOADED=1
 
+# ─── Helper: Get Jerry's configured specialization ──────────────────────────
+
+get_jerry_spec() {
+  local slot="$1"
+  local specs_file="${SCRIPT_DIR:-.}/.house-jerry-specs.json"
+  if [ -f "$specs_file" ]; then
+    python3 -c "import json; print(json.load(open('$specs_file')).get('$slot', 'fullstack'))" 2>/dev/null || echo "fullstack"
+  else
+    echo "fullstack"
+  fi
+}
+
+get_jerry_role_prompt() {
+  local spec="$1"
+  case "$spec" in
+    architect)
+      echo "You are an Architect worker Jerry. Focus on high-level system design, folder structure, coding patterns, and modular decoupling. Ensure clean interfaces and solid abstractions."
+      ;;
+    backend)
+      echo "You are a Backend worker Jerry. Focus on server-side logic, routing, middlewares, performance, robust error handling, and API endpoints."
+      ;;
+    frontend)
+      echo "You are a Frontend worker Jerry. Focus on UI components, presentation logic, layout consistency, and responsive styling."
+      ;;
+    data)
+      echo "You are a Data worker Jerry. Focus on database schemas, migrations, data integrity, optimized queries, and transaction boundaries."
+      ;;
+    platform)
+      echo "You are a Platform/Infra worker Jerry. Focus on CI/CD pipelines, Docker configs, scripts, deployment automation, and system dependencies."
+      ;;
+    qa)
+      echo "You are a QA worker Jerry. Focus on writing unit/integration tests, increasing test coverage, simulating edge cases, and mocking external services."
+      ;;
+    design)
+      echo "You are a Design worker Jerry. Focus on CSS styling, layouts, UX polish, consistent spacing, and color schemes."
+      ;;
+    *)
+      echo "You are a general Fullstack worker Jerry. Handle any part of the codebase to implement features, fix bugs, or refactor cleanly."
+      ;;
+  esac
+}
+
 # ─── Array State (initialized by supervisor before sourcing) ───────────────
 # P_PIDS[], P_TASK_LINES[], P_TASK_DESCS[], P_ACTIVE[] — one slot per Jerry,
 # pre-allocated by caller (claude-supervisor.sh).
@@ -226,6 +268,12 @@ EOF
   # change appearing between this baseline and completion is attributable here.
   P_TREE_BEFORE[$slot]=$(house_tree_fingerprint)
 
+  # Get Jerry's specialization and role prompt
+  local jerry_spec
+  jerry_spec=$(get_jerry_spec "$slot")
+  local jerry_role_prompt
+  jerry_role_prompt=$(get_jerry_role_prompt "$jerry_spec")
+
   # Build command (jerry role = fast/flash model)
   CLAUDE_SPAWN=$(get_ai_cmd jerry "$AUTO_MODE")
 
@@ -237,8 +285,10 @@ EOF
 Project context: $MAMMA_INSTRUCTIONS"
   fi
 
-  # Spawn Claude in same directory as Tom — Jerry just edits files, Big Mamma handles git
-  ($CLAUDE_SPAWN "$task_desc
+  # Spawn Gemini/Claude in same directory as Tom — Jerry just edits files, Big Mamma handles git
+  ($CLAUDE_SPAWN "$jerry_role_prompt
+
+Task: $task_desc
 ${JERRY_CONTEXT}
 (IMPORTANT: Edit files only — do NOT run build, test, or install commands. Do NOT use git commands. Big Mamma will handle commits and merges.)" >> "$log_file" 2>&1; touch "$NOTIFICATION_FILE"; kill -USR1 $$ 2>/dev/null) &
 

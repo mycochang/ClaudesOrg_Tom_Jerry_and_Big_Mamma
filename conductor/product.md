@@ -11,7 +11,7 @@ An autonomous Claude task processing system featuring a web dashboard and multip
 - **Git Synchronization**: A supervisor agent (Big Mamma) safely manages commits, conflict resolution, and pushing to the remote repository.
 - **Web Dashboard**: A Flask-based UI (`ui.py` + `ui.html`) to visualize worker states, stream logs, edit the task queue, and specialize agents on the fly.
 - **Self-Healing Loop**: The system automatically detects stale/failed tasks and requeues them or instructs agents to fix identified errors.
-- **Reusable Agent Swarm Skill**: Package the entire autonomous house architecture as a reusable Gemini CLI / Claude Extension Skill, allowing any higher-level agent to spawn, Specialise, and orchestrate the full "Cartoon Swarm" on command.
+- **Reusable Agent Swarm Skill**: Package the entire autonomous house architecture as a reusable Gemini CLI / Claude Extension Skill (`moar-jerry`), allowing any higher-level agent to spawn, Specialise, and orchestrate the full "Jerry Swarm" on command.
 
 ## Non-Functional Requirements
 - **Portability**: Usable via `--location` targeting any git repository.
