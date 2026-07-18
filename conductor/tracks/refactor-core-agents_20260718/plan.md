@@ -13,9 +13,9 @@
 - [x] Task: Refactor Big Mamma (Supervisor) [b076460]
     - [x] Sub-task: Write unit tests for `claude-supervisor.sh` parallel task evaluation.
     - [x] Sub-task: Implement Gemini CLI calls for task independence evaluation.
-- [~] Task: Refactor Jerry (Parallel Workers)
-    - [ ] Sub-task: Write unit tests for Jerry specialization mapping.
-    - [ ] Sub-task: Update role prompts to match Gemini CLI capabilities.
+- [x] Task: Refactor Jerry (Parallel Workers) [b682b18]
+    - [x] Sub-task: Write unit tests for Jerry specialization mapping.
+    - [x] Sub-task: Update role prompts to match Gemini CLI capabilities.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)' (Protocol in workflow.md)
 
 ## Phase 3: Greentext Persona & Skill Packaging
