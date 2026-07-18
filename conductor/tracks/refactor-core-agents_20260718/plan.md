@@ -10,9 +10,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Core Worker Refactoring (Tom & Spike)' (Protocol in workflow.md) [8b4b811]
 
 ## Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)
-- [~] Task: Refactor Big Mamma (Supervisor)
-    - [ ] Sub-task: Write unit tests for `claude-supervisor.sh` parallel task evaluation.
-    - [ ] Sub-task: Implement Gemini CLI calls for task independence evaluation.
+- [x] Task: Refactor Big Mamma (Supervisor) [b076460]
+    - [x] Sub-task: Write unit tests for `claude-supervisor.sh` parallel task evaluation.
+    - [x] Sub-task: Implement Gemini CLI calls for task independence evaluation.
 - [ ] Task: Refactor Jerry (Parallel Workers)
     - [ ] Sub-task: Write unit tests for Jerry specialization mapping.
     - [ ] Sub-task: Update role prompts to match Gemini CLI capabilities.
