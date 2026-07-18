@@ -91,9 +91,10 @@ get_ai_cmd() {
       [ "$auto_mode" = "--auto" ] && cmd="$cmd --dangerously-skip-permissions"
       ;;
     gemini)
-      # Google Gemini CLI: gemini [--model MODEL] "prompt"
-      cmd="gemini"
+      # Google Gemini CLI: gemini -y --model MODEL -p "prompt"
+      cmd="gemini -y"
       [ -n "$model" ] && cmd="$cmd --model $model"
+      cmd="$cmd -p"
       ;;
     openai)
       # OpenAI-compatible CLI: openai [--model MODEL] "prompt"
