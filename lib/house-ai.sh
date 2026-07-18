@@ -121,3 +121,20 @@ get_ai_summary() {
   printf 'provider=%s planner=%s worker=%s jerry=%s qa=%s' \
     "$_HAI_PROVIDER" "$planner" "$worker" "$jerry" "$qa"
 }
+
+# ─── QA Output Parsing ───────────────────────────────────────────────────────
+#
+# Usage: errors=$(parse_qa_output "$raw_output")
+# Status: 0 = PASS, 1 = FAIL (errors in stdout), 2 = UNKNOWN (warnings/ambiguous)
+
+parse_qa_output() {
+  local output="$1"
+  if echo "$output" | grep -q "QA_RESULT:PASS"; then
+    return 0
+  elif echo "$output" | grep -q "QA_RESULT:FAIL"; then
+    echo "$output" | sed -n '/QA_RESULT:FAIL/,$p' | tail -n +2 | head -30
+    return 1
+  else
+    return 2
+  fi
+}

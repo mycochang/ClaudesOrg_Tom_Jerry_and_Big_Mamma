@@ -181,18 +181,23 @@ Rules:
 - If there ARE errors, respond with exactly: QA_RESULT:FAIL followed by a summary of errors (max 30 lines)
 - Always start your final verdict line with QA_RESULT:PASS or QA_RESULT:FAIL" 2>&1) || true
 
-  if echo "$qa_output" | grep -q "QA_RESULT:PASS"; then
+  local errors=""
+  local qa_status=0
+  set +e
+  errors=$(parse_qa_output "$qa_output")
+  qa_status=$?
+  set -e
+
+  if [ "$qa_status" -eq 0 ]; then
     house_log "$QA_ICON✓ *tail wag* All checks clean!"
     QA_ERRORS=""
     return 0
-  elif echo "$qa_output" | grep -q "QA_RESULT:FAIL"; then
-    local errors
-    errors=$(echo "$qa_output" | sed -n '/QA_RESULT:FAIL/,$p' | tail -n +2 | head -30)
+  elif [ "$qa_status" -eq 1 ]; then
     house_log "$QA_ICON💢 GRRR! Errors found! WHO DID THIS?!"
     QA_ERRORS="$errors"
     return 1
   else
-    # Claude didn't return a clear verdict — treat as pass with warning
+    # Gemini/Claude didn't return a clear verdict — treat as pass with warning
     house_log "$QA_ICON❓ $QA_NAME couldn't determine a clear verdict — allowing pass with warning"
     QA_ERRORS=""
     return 0
