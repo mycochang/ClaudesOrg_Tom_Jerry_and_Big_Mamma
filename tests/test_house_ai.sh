@@ -124,7 +124,63 @@ $fail_errors"
   return 0
 }
 
+test_task_analysis_parsing() {
+  echo "Testing task analysis parsing..."
+  
+  # Source dispatch library so we have the arrays and function (will be defined soon)
+  # SCRIPT_DIR must be set
+  export SCRIPT_DIR="$REPO_DIR"
+  source "$REPO_DIR/lib/house-dispatch.sh"
+  
+  # Reset arrays
+  TASK_COMPLEXITY=()
+  TASK_FILES=()
+  TASK_TYPE=()
+  TASK_ESTIMATED_TIME=()
+  
+  local mock_output="TASK_LINE:10
+COMPLEXITY:heavy
+FILES:src/api/routes.ts src/utils/helpers.ts
+TYPE:feature
+ESTIMATED_TIME:300
+---
+TASK_LINE:11
+COMPLEXITY:light
+FILES:README.md
+TYPE:docs
+ESTIMATED_TIME:30
+---"
+
+  # Call parsing function
+  parse_analysis_output "$mock_output"
+  
+  # Assertions
+  if [ "${TASK_COMPLEXITY[10]:-}" != "heavy" ] || [ "${TASK_COMPLEXITY[11]:-}" != "light" ]; then
+    echo "FAIL: Incorrect complexity parsed (got: '${TASK_COMPLEXITY[10]:-}' and '${TASK_COMPLEXITY[11]:-}')"
+    return 1
+  fi
+  
+  if [ "${TASK_FILES[10]:-}" != "src/api/routes.ts src/utils/helpers.ts" ] || [ "${TASK_FILES[11]:-}" != "README.md" ]; then
+    echo "FAIL: Incorrect files list parsed (got: '${TASK_FILES[10]:-}' and '${TASK_FILES[11]:-}')"
+    return 1
+  fi
+  
+  if [ "${TASK_TYPE[10]:-}" != "feature" ] || [ "${TASK_TYPE[11]:-}" != "docs" ]; then
+    echo "FAIL: Incorrect task type parsed"
+    return 1
+  fi
+  
+  if [ "${TASK_ESTIMATED_TIME[10]:-}" != "300" ] || [ "${TASK_ESTIMATED_TIME[11]:-}" != "30" ]; then
+    echo "FAIL: Incorrect estimated time parsed"
+    return 1
+  fi
+
+  echo "PASS: test_task_analysis_parsing"
+  return 0
+}
+
 # Run tests
 test_gemini_command
 test_qa_output_parsing
+test_task_analysis_parsing
 

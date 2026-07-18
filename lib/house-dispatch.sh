@@ -26,6 +26,35 @@ declare -A TASK_CONFLICT_CLUSTER  # conflict group ID (tasks in same cluster = c
 DISPATCH_ANALYZED_SECTION=""      # tracks which section was analyzed
 DISPATCH_CACHE_FILE=".house-dispatch-cache"
 
+# ─── Helper: Parse analysis metadata into arrays ─────────────────────────
+
+parse_analysis_output() {
+  local analysis_output="$1"
+  local current_line=""
+  while IFS= read -r line; do
+    case "$line" in
+      TASK_LINE:*)
+        current_line="${line#TASK_LINE:}"
+        ;;
+      COMPLEXITY:*)
+        [ -n "$current_line" ] && TASK_COMPLEXITY[$current_line]="${line#COMPLEXITY:}"
+        ;;
+      FILES:*)
+        [ -n "$current_line" ] && TASK_FILES[$current_line]="${line#FILES:}"
+        ;;
+      TYPE:*)
+        [ -n "$current_line" ] && TASK_TYPE[$current_line]="${line#TYPE:}"
+        ;;
+      ESTIMATED_TIME:*)
+        [ -n "$current_line" ] && TASK_ESTIMATED_TIME[$current_line]="${line#ESTIMATED_TIME:}"
+        ;;
+      ---*)
+        current_line=""
+        ;;
+    esac
+  done <<< "$analysis_output"
+}
+
 # ─── Analysis Engine ───────────────────────────────────────────────────────
 
 analyze_task_batch() {
@@ -122,29 +151,7 @@ Task #${task_lines[$i]}: ${task_descs[$i]}
   }
 
   # Parse the output into associative arrays
-  local current_line=""
-  while IFS= read -r line; do
-    case "$line" in
-      TASK_LINE:*)
-        current_line="${line#TASK_LINE:}"
-        ;;
-      COMPLEXITY:*)
-        [ -n "$current_line" ] && TASK_COMPLEXITY[$current_line]="${line#COMPLEXITY:}"
-        ;;
-      FILES:*)
-        [ -n "$current_line" ] && TASK_FILES[$current_line]="${line#FILES:}"
-        ;;
-      TYPE:*)
-        [ -n "$current_line" ] && TASK_TYPE[$current_line]="${line#TYPE:}"
-        ;;
-      ESTIMATED_TIME:*)
-        [ -n "$current_line" ] && TASK_ESTIMATED_TIME[$current_line]="${line#ESTIMATED_TIME:}"
-        ;;
-      ---*)
-        current_line=""
-        ;;
-    esac
-  done <<< "$analysis_output"
+  parse_analysis_output "$analysis_output"
 
   # Detect conflict clusters (tasks that touch overlapping files)
   detect_conflict_clusters "${task_lines[@]}"
