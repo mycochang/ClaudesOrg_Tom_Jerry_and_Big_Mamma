@@ -29,13 +29,13 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Greentext Persona & Skill Packaging' (Protocol in workflow.md)
 
 ## Phase 4: Integration & Cleanup
-- [ ] Task: Complete Claude Code Gutting & File Renaming
-    - [ ] Sub-task: Rename `claude-worker.sh` -> `house-worker.sh`, `claude-supervisor.sh` -> `house-supervisor.sh`, `claude-qa.sh` -> `house-qa.sh`, `claude-start.sh` -> `house-start.sh`, `claude-stop.sh` -> `house-stop.sh`.
-    - [ ] Sub-task: Refactor all references to `claude-*` in scripts, python UI, and configurations to `house-*`.
-    - [ ] Sub-task: Clean up any old Claude-related environment variables or configuration comments.
-- [ ] Task: End-to-End Testing
-    - [ ] Sub-task: Write E2E tests simulating a full task lifecycle (pending -> QA -> done).
-    - [ ] Sub-task: Execute and fix any integration issues.
-- [ ] Task: Documentation Update
-    - [ ] Sub-task: Update `README.md` to reflect the new OpenCode/Gemini CLI usage and renamed files.
+- [x] Task: Complete Claude Code Gutting & File Renaming
+    - [x] Sub-task: Rename `claude-worker.sh` -> `house-worker.sh`, `claude-supervisor.sh` -> `house-supervisor.sh`, `claude-qa.sh` -> `house-qa.sh`, `claude-start.sh` -> `house-start.sh`, `claude-stop.sh` -> `house-stop.sh`.
+    - [x] Sub-task: Refactor all references to `claude-*` in scripts, python UI, and configurations to `house-*`.
+    - [x] Sub-task: Clean up any old Claude-related environment variables or configuration comments.
+- [x] Task: End-to-End Testing
+    - [x] Sub-task: Write E2E tests simulating a full task lifecycle (pending -> QA -> done).
+    - [x] Sub-task: Execute and fix any integration issues.
+- [x] Task: Documentation Update
+    - [x] Sub-task: Update `README.md` to reflect the new OpenCode/Gemini CLI usage and renamed files.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Integration & Cleanup' (Protocol in workflow.md)
