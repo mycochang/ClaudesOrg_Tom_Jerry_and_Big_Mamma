@@ -179,8 +179,62 @@ ESTIMATED_TIME:30
   return 0
 }
 
+test_jerry_specialization() {
+  echo "Testing Jerry specialization mapping..."
+  
+  local mock_specs_file="$REPO_DIR/.house-jerry-specs.json"
+  
+  # Create a mock specs file
+  cat > "$mock_specs_file" <<EOF
+{
+  "0": "backend",
+  "1": "frontend",
+  "2": "architect"
+}
+EOF
+
+  # Load the function (which we will define in house-jerry.sh or house-ai.sh soon)
+  # SCRIPT_DIR must be set
+  export SCRIPT_DIR="$REPO_DIR"
+  source "$REPO_DIR/lib/house-jerry.sh"
+
+  local spec_0 spec_1 spec_2 spec_3
+  spec_0=$(get_jerry_spec 0)
+  spec_1=$(get_jerry_spec 1)
+  spec_2=$(get_jerry_spec 2)
+  spec_3=$(get_jerry_spec 3) # should default
+  
+  # Clean up mock file
+  rm -f "$mock_specs_file"
+
+  # Assertions
+  if [ "$spec_0" != "backend" ]; then
+    echo "FAIL: Expected slot 0 to be 'backend' (got: '$spec_0')"
+    return 1
+  fi
+  
+  if [ "$spec_1" != "frontend" ]; then
+    echo "FAIL: Expected slot 1 to be 'frontend' (got: '$spec_1')"
+    return 1
+  fi
+  
+  if [ "$spec_2" != "architect" ]; then
+    echo "FAIL: Expected slot 2 to be 'architect' (got: '$spec_2')"
+    return 1
+  fi
+  
+  if [ "$spec_3" != "fullstack" ]; then
+    echo "FAIL: Expected slot 3 to default to 'fullstack' (got: '$spec_3')"
+    return 1
+  fi
+
+  echo "PASS: test_jerry_specialization"
+  return 0
+}
+
 # Run tests
 test_gemini_command
 test_qa_output_parsing
 test_task_analysis_parsing
+test_jerry_specialization
 
