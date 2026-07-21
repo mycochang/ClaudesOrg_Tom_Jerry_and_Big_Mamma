@@ -9,14 +9,14 @@
     - [x] Sub-task: Implement Gemini CLI integration for tech stack detection and commands in `claude-qa.sh`.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Core Worker Refactoring (Tom & Spike)' (Protocol in workflow.md) [8b4b811]
 
-## Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)
+## Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry) [checkpoint: 68b3e44]
 - [x] Task: Refactor Big Mamma (Supervisor) [b076460]
     - [x] Sub-task: Write unit tests for `claude-supervisor.sh` parallel task evaluation.
     - [x] Sub-task: Implement Gemini CLI calls for task independence evaluation.
 - [x] Task: Refactor Jerry (Parallel Workers) [b682b18]
     - [x] Sub-task: Write unit tests for Jerry specialization mapping.
     - [x] Sub-task: Update role prompts to match Gemini CLI capabilities.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)' (Protocol in workflow.md) [68b3e44]
 
 ## Phase 3: Greentext Persona & Skill Packaging
 - [ ] Task: Implement Greentext Humor Personalities
@@ -29,9 +29,13 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Greentext Persona & Skill Packaging' (Protocol in workflow.md)
 
 ## Phase 4: Integration & Cleanup
+- [ ] Task: Complete Claude Code Gutting & File Renaming
+    - [ ] Sub-task: Rename `claude-worker.sh` -> `house-worker.sh`, `claude-supervisor.sh` -> `house-supervisor.sh`, `claude-qa.sh` -> `house-qa.sh`, `claude-start.sh` -> `house-start.sh`, `claude-stop.sh` -> `house-stop.sh`.
+    - [ ] Sub-task: Refactor all references to `claude-*` in scripts, python UI, and configurations to `house-*`.
+    - [ ] Sub-task: Clean up any old Claude-related environment variables or configuration comments.
 - [ ] Task: End-to-End Testing
     - [ ] Sub-task: Write E2E tests simulating a full task lifecycle (pending -> QA -> done).
     - [ ] Sub-task: Execute and fix any integration issues.
 - [ ] Task: Documentation Update
-    - [ ] Sub-task: Update `README.md` to reflect the new OpenCode/Gemini CLI usage.
+    - [ ] Sub-task: Update `README.md` to reflect the new OpenCode/Gemini CLI usage and renamed files.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Integration & Cleanup' (Protocol in workflow.md)
