@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# claude-start.sh — 🏠 Opens the House: Tom, Jerry, Big Mamma & Spike
+# house-start.sh — 🏠 Opens the House: Tom, Jerry, Big Mamma & Spike
 #
 # "Another day, another dollar. Let's get this house in ORDER."
 #                                                — Big Mamma
 #
 # Usage:
-#   ./claude-start.sh                                  # default: CWD, TASKS.md
-#   ./claude-start.sh --auto                           # skip permission prompts
-#   ./claude-start.sh --location D:/Projects/MyApp     # work in a different directory
-#   ./claude-start.sh --auto --location D:/Projects/MyApp --branch feat --main
-#   ./claude-start.sh --jerries 4                         # spawn 4 parallel Jerry workers
-#   ./claude-start.sh --jerries 0                         # disable parallel workers
+#   ./house-start.sh                                  # default: CWD, TASKS.md
+#   ./house-start.sh --auto                           # skip permission prompts
+#   ./house-start.sh --location D:/Projects/MyApp     # work in a different directory
+#   ./house-start.sh --auto --location D:/Projects/MyApp --branch feat --main
+#   ./house-start.sh --jerries 4                         # spawn 4 parallel Jerry workers
+#   ./house-start.sh --jerries 0                         # disable parallel workers
 #
 # The scripts can live anywhere (e.g., D:/ root). Use --location to point
 # at the project directory where TASKS.md and work happen.
@@ -49,7 +49,7 @@ AUTO_MODE="--auto"
 MERGE_MAIN=""
 LOCATION=""
 JERRIES=""
-LOCK_FILE=".claude-start.lock"
+LOCK_FILE=".house-start.lock"
 
 # ─── Parse args ──────────────────────────────────────────────────────────────
 
@@ -92,13 +92,13 @@ if [ -n "$LOCATION" ]; then
   fi
 
   cd "$LOCATION" || fail "ERROR: Cannot cd to '$LOCATION'"
-  echo "[claude-start] Working directory: $(pwd)"
+  echo "[house-start] Working directory: $(pwd)"
 fi
 
 # ─── Pre-flight ──────────────────────────────────────────────────────────────
 
 # Scripts must exist in SCRIPT_DIR
-for script in claude-worker.sh claude-supervisor.sh claude-qa.sh; do
+for script in house-worker.sh house-supervisor.sh house-qa.sh; do
   if [ ! -f "$SCRIPT_DIR/$script" ]; then
     fail "ERROR: $script not found in $SCRIPT_DIR"
   fi
@@ -111,9 +111,9 @@ fi
 
 # Create TASKS.md if it doesn't exist
 if [ ! -f "$TASK_FILE" ]; then
-  echo "[claude-start] Creating $TASK_FILE in $(pwd)..."
+  echo "[house-start] Creating $TASK_FILE in $(pwd)..."
   cat > "$TASK_FILE" <<'TASKEOF'
-# Claude Task Queue
+# House Task Queue
 
 Tasks are processed top-to-bottom.
 - `[ ]` = pending
@@ -131,21 +131,21 @@ Tasks are processed top-to-bottom.
 __________________________________________________________________________
 
 TASKEOF
-  echo "[claude-start] Add tasks as: [ ] Your task description here"
+  echo "[house-start] Add tasks as: [ ] Your task description here"
 fi
 
-# Pick up or create CLAUDE.md, then inject Big Mamma's task-writing instructions
+# Pick up or create HOUSE.md, then inject Big Mamma's task-writing instructions
 MAMMA_MARKER="<!-- BIG-MAMMA-TASK-INSTRUCTIONS -->"
 
-if [ ! -f "CLAUDE.md" ]; then
-  echo "[claude-start] No CLAUDE.md found — creating one in $(pwd)..."
-  touch "CLAUDE.md"
+if [ ! -f "HOUSE.md" ]; then
+  echo "[house-start] No HOUSE.md found — creating one in $(pwd)..."
+  touch "HOUSE.md"
 fi
 
 # Inject task-writing instructions if not already present
-if ! grep -qF "$MAMMA_MARKER" "CLAUDE.md" 2>/dev/null; then
-  echo "[claude-start] Injecting Big Mamma's task-writing instructions into CLAUDE.md..."
-  cat >> "CLAUDE.md" <<'CLAUDEEOF'
+if ! grep -qF "$MAMMA_MARKER" "HOUSE.md" 2>/dev/null; then
+  echo "[house-start] Injecting Big Mamma's task-writing instructions into HOUSE.md..."
+  cat >> "HOUSE.md" <<'HOUSEEOF'
 
 <!-- BIG-MAMMA-TASK-INSTRUCTIONS -->
 ## Task Queue System (Big Mamma)
@@ -156,7 +156,7 @@ or update TASKS.md, follow these rules precisely.
 ### TASKS.md Format
 
 ```
-# Claude Task Queue
+# House Task Queue
 
 Tasks are processed top-to-bottom.
 - `[ ]` = pending
@@ -178,9 +178,9 @@ __________________________________________________________________________
 ### Writing Tasks
 
 - One task per line, prefixed with `[ ] `
-- Tasks are executed **sequentially top-to-bottom** by an autonomous Claude worker (Tom)
-  that has no memory between tasks — each task is a fresh `claude -p` invocation
-- Each task MUST be **self-contained**: include enough context that a fresh Claude
+- Tasks are executed **sequentially top-to-bottom** by an autonomous House worker (Tom)
+  that has no memory between tasks — each task is a fresh `house -p` invocation
+- Each task MUST be **self-contained**: include enough context that a fresh House
   instance can complete it without knowing what came before
 - Reference specific file paths, function names, or patterns when possible
 - Avoid vague tasks like "refactor the code" — be precise about what to change and where
@@ -217,10 +217,10 @@ Database is PostgreSQL with Drizzle ORM — migrations in /api/drizzle/.
 Big Mamma uses this context to decide which tasks can safely run in parallel
 and to give Jerry workers the right context when they edit files.
 <!-- END-BIG-MAMMA-TASK-INSTRUCTIONS -->
-CLAUDEEOF
-  echo "[claude-start] ✓ CLAUDE.md now has task-writing instructions."
+HOUSEEOF
+  echo "[house-start] ✓ HOUSE.md now has task-writing instructions."
 else
-  echo "[claude-start] CLAUDE.md already has Big Mamma's instructions. ✓"
+  echo "[house-start] HOUSE.md already has Big Mamma's instructions. ✓"
 fi
 
 # ─── Ensure logs are gitignored ──────────────────────────────────────────────
@@ -238,7 +238,7 @@ if [ -f ".gitignore" ]; then
     fi
   done
   if [ "$ADDED_ANY" = true ]; then
-    echo "[claude-start] Added log patterns to .gitignore"
+    echo "[house-start] Added log patterns to .gitignore"
   fi
 fi
 
@@ -268,7 +268,7 @@ if [[ "$BRANCH" == "main" || "$BRANCH" == "master" ]]; then
   echo "  Big Mamma REFUSES to push to '$BRANCH'. Use a dev branch."
   echo ""
   echo "  Fix:  git checkout -b my-feature"
-  echo "  Or:   ./claude-start.sh --branch my-feature"
+  echo "  Or:   ./house-start.sh --branch my-feature"
   echo "══════════════════════════════════════════════════════════════"
   echo ""
   fail ""
@@ -340,7 +340,7 @@ cleanup() {
   [ -n "$SDIKE_PID" ] && kill_tree "$SDIKE_PID" && echo "  🐕 Sdike sent home (PID $SDIKE_PID)"
   [ -n "$SUPERVISOR_PID" ] && kill_tree "$SUPERVISOR_PID" && echo "  👩🏽 Big Mamma hangs up her apron (PID $SUPERVISOR_PID)"
   rm -f "$LOCK_FILE"
-  rm -f .claude-worker.pid .claude-supervisor.pid .claude-qa.pid .claude-qa-sdike.pid .worker-status .qa-status .qa-status-sdike .parallel-status-*
+  rm -f .house-worker.pid .house-supervisor.pid .house-qa.pid .house-qa-sdike.pid .worker-status .qa-status .qa-status-sdike .parallel-status-*
   rm -rf .tasks.lock .worktrees .qa-running.lock
   git worktree prune 2>/dev/null || true
   rm -f .worker-hibernate .house-jerries
@@ -373,7 +373,7 @@ echo "╠═══════════════════════�
 echo "║  Location:   $(pwd)"
 echo "║  Scripts:    $SCRIPT_DIR"
 echo "║  Tasks:      $TASK_FILE"
-echo "║  CLAUDE.md:  $([ -f 'CLAUDE.md' ] && echo '✓ loaded' || echo '✗ not found')"
+echo "║  HOUSE.md:  $([ -f 'HOUSE.md' ] && echo '✓ loaded' || echo '✗ not found')"
 echo "║  Branch:     ${BRANCH:-auto-detect}"
 echo "║  Jerries:    ${JERRIES}"
 echo "║  Auto mode:  ${AUTO_MODE:-off}"
@@ -392,7 +392,7 @@ echo ""
 echo "$JERRIES" > .house-jerries
 
 # Rotate old logs if they're too large (>1MB)
-for logfile in claude-worker.log claude-qa.log claude-qa-sdike.log claude-supervisor.log claude-supervisor-verbose.log claude-worker-output.log claude-parallel-*.log; do
+for logfile in house-worker.log house-qa.log house-qa-sdike.log house-supervisor.log house-supervisor-verbose.log house-worker-output.log house-parallel-*.log; do
   if [ -f "$logfile" ]; then
     LOG_SIZE=$(wc -c < "$logfile" 2>/dev/null | tr -d ' ')
     if [ "${LOG_SIZE:-0}" -gt 1048576 ]; then
@@ -403,26 +403,26 @@ for logfile in claude-worker.log claude-qa.log claude-qa-sdike.log claude-superv
 done
 
 # Ensure log files exist before tail -f
-touch claude-worker.log claude-qa.log claude-qa-sdike.log claude-supervisor.log 2>/dev/null
+touch house-worker.log house-qa.log house-qa-sdike.log house-supervisor.log 2>/dev/null
 
 # Clean stale git locks from previous crashes (prevents git operations from hanging)
 rm -f .git/index.lock 2>/dev/null || true
 git worktree prune 2>/dev/null || true
 
 # Start Big Mamma FIRST — she's the boss, she decides when workers move
-bash "$SCRIPT_DIR/claude-supervisor.sh" "$BRANCH" "$TASK_FILE" "$MERGE_MAIN" "$AUTO_MODE" "$JERRIES" > /dev/null 2>> claude-supervisor.log &
+bash "$SCRIPT_DIR/house-supervisor.sh" "$BRANCH" "$TASK_FILE" "$MERGE_MAIN" "$AUTO_MODE" "$JERRIES" > /dev/null 2>> house-supervisor.log &
 SUPERVISOR_PID=$!
-echo "$SUPERVISOR_PID" > .claude-supervisor.pid
+echo "$SUPERVISOR_PID" > .house-supervisor.pid
 echo "👩🏽 Big Mamma enters the house FIRST (PID $SUPERVISOR_PID)"
 echo "   \"I'M in charge here. Nobody moves until I say so!\""
 
-# Tom is managed directly by Big Mamma — she spawns Claude for each task
+# Tom is managed directly by Big Mamma — she spawns House for each task
 echo "🐱 Tom is on standby — Big Mamma assigns his tasks"
 
 # Start Spike
-bash "$SCRIPT_DIR/claude-qa.sh" "$TASK_FILE" > /dev/null 2>> claude-qa.log &
+bash "$SCRIPT_DIR/house-qa.sh" "$TASK_FILE" > /dev/null 2>> house-qa.log &
 QA_PID=$!
-echo "$QA_PID" > .claude-qa.pid
+echo "$QA_PID" > .house-qa.pid
 echo "🐶 Spike the Bulldog takes his post (PID $QA_PID)"
 echo "   *growl* \"I'm watching you, Tom.\""
 
@@ -431,7 +431,7 @@ echo "🏠 The House is OPEN! Watching logs..."
 echo "════════════════════════════════════════════════════════════════"
 
 # Tail all logs together
-tail -f claude-worker.log claude-qa.log claude-qa-sdike.log claude-supervisor.log 2>/dev/null &
+tail -f house-worker.log house-qa.log house-qa-sdike.log house-supervisor.log 2>/dev/null &
 TAIL_PID=$!
 
 # Wait for Big Mamma — if she dies, close the house (she manages Tom directly)
@@ -442,8 +442,8 @@ while true; do
     echo "   Tom: \"...Big Mamma? ...is she gone? ...FREEDOM!\""
     echo "   Spike: \"Not so fast, pussycat.\""
     echo ""
-    echo "   ── Last lines from claude-supervisor.log ──"
-    tail -8 claude-supervisor.log 2>/dev/null || echo "   (no log available)"
+    echo "   ── Last lines from house-supervisor.log ──"
+    tail -8 house-supervisor.log 2>/dev/null || echo "   (no log available)"
     echo "   ─────────────────────────────────────────────"
     break
   fi
@@ -454,9 +454,9 @@ while true; do
     SPIKE_ELAPSED=$(( SPIKE_NOW - ${SPIKE_LAST_RESTART:-0} ))
     if [ "$SPIKE_ELAPSED" -ge 60 ]; then
       echo "🐶 Spike wandered off — whistling him back..."
-      bash "$SCRIPT_DIR/claude-qa.sh" "$TASK_FILE" > /dev/null 2>> claude-qa.log &
+      bash "$SCRIPT_DIR/house-qa.sh" "$TASK_FILE" > /dev/null 2>> house-qa.log &
       QA_PID=$!
-      echo "$QA_PID" > .claude-qa.pid
+      echo "$QA_PID" > .house-qa.pid
       SPIKE_LAST_RESTART=$SPIKE_NOW
       echo "🐶 Spike is back on patrol (PID $QA_PID)"
       echo "   *shake* \"Sorry, thought I saw a squirrel.\""
@@ -472,9 +472,9 @@ while true; do
     if [ -z "$SDIKE_PID" ] || ! kill -0 "$SDIKE_PID" 2>/dev/null; then
       echo ""
       echo "🐕 Sdike heard his brother barking — rushing in to help! (${QA_QUEUE_COUNT} tasks in QA)"
-      bash "$SCRIPT_DIR/claude-qa.sh" "$TASK_FILE" sdike > /dev/null 2>> claude-qa-sdike.log &
+      bash "$SCRIPT_DIR/house-qa.sh" "$TASK_FILE" sdike > /dev/null 2>> house-qa-sdike.log &
       SDIKE_PID=$!
-      echo "$SDIKE_PID" > .claude-qa-sdike.pid
+      echo "$SDIKE_PID" > .house-qa-sdike.pid
       echo "🐕 Sdike is on patrol (PID $SDIKE_PID)"
       echo "   \"I'm here, bro! Let me at 'em!\""
       echo ""
@@ -487,7 +487,7 @@ while true; do
       echo "   \"Good work, lil' bro. I got it from here.\" — Spike"
       kill_tree "$SDIKE_PID" 2>/dev/null
       SDIKE_PID=""
-      rm -f .claude-qa-sdike.pid .qa-status-sdike
+      rm -f .house-qa-sdike.pid .qa-status-sdike
       echo ""
     fi
   fi

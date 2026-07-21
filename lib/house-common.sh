@@ -27,7 +27,7 @@ HIBERNATE_FILE="${HIBERNATE_FILE:-.worker-hibernate}"
 WORKER_STATUS_FILE="${WORKER_STATUS_FILE:-.worker-status}"
 QA_STATUS_FILE="${QA_STATUS_FILE:-.qa-status}"
 SDIKE_STATUS_FILE="${SDIKE_STATUS_FILE:-.qa-status-sdike}"
-WORKER_PID_FILE="${WORKER_PID_FILE:-.claude-worker.pid}"
+WORKER_PID_FILE="${WORKER_PID_FILE:-.house-worker.pid}"
 MAX_LOG_SIZE="${MAX_LOG_SIZE:-1048576}"    # 1MB
 
 # ─── ANSI Colors ───────────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ unlock_tasks() {
 
 # Kill a process and all its children (tree kill on Windows).
 # On MSYS2, plain `kill` only terminates the bash wrapper — native
-# child processes (node.exe/claude) survive as orphans. taskkill /T
+# child processes (node.exe/house) survive as orphans. taskkill /T
 # kills the entire tree.
 kill_tree() {
   local pid="$1"
@@ -154,11 +154,11 @@ _house_is_bookkeeping_path() {
     *.log|*.log.old)                           return 0 ;;
     .worker-status|.qa-status|.qa-status-sdike) return 0 ;;
     .parallel-status-*)                         return 0 ;;
-    .worker-hibernate|.claude-worker.pid)       return 0 ;;
+    .worker-hibernate|.house-worker.pid)       return 0 ;;
     .house-jerries|.house-jerry-specs.json)     return 0 ;;
     .house-instances|.house-dispatch-cache)     return 0 ;;
     .task-failures)                             return 0 ;;
-    .tasks.lock*|.qa-running.lock*|.claude-start.lock*) return 0 ;;
+    .tasks.lock*|.qa-running.lock*|.house-start.lock*) return 0 ;;
     *.tmp)                                      return 0 ;;
   esac
   return 1

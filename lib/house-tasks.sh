@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lib/house-tasks.sh — Task state management for Big Mamma
 #
-# Sourced by claude-supervisor.sh. Requires house-common.sh loaded first.
+# Sourced by house-supervisor.sh. Requires house-common.sh loaded first.
 #
 # Globals read:  TASK_FILE, VERBOSE_LOG, RETRY_MAX, WORKER_HIBERNATING,
 #                MAX_PARALLEL, P_ACTIVE[], P_TASK_LINES[],

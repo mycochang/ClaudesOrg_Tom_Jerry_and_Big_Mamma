@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# claude-stop.sh — Big Mamma says: "EVERYBODY OUT! This house is CLOSING!"
+# house-stop.sh — Big Mamma says: "EVERYBODY OUT! This house is CLOSING!"
 #
 # Usage:
-#   ./claude-stop.sh                                    # kill ALL houses, everywhere
-#   ./claude-stop.sh --force                            # use SIGKILL (the rolling pin)
-#   ./claude-stop.sh --location D:/Projects/MyApp       # stop ONLY this location
-#   ./claude-stop.sh --force --location D:/Projects/MyApp
+#   ./house-stop.sh                                    # kill ALL houses, everywhere
+#   ./house-stop.sh --force                            # use SIGKILL (the rolling pin)
+#   ./house-stop.sh --location D:/Projects/MyApp       # stop ONLY this location
+#   ./house-stop.sh --force --location D:/Projects/MyApp
 
 set -u
 
@@ -40,7 +40,7 @@ if [ -n "$LOCATION" ]; then
     exit 1
   fi
   cd "$LOCATION" || { echo "ERROR: Cannot cd to '$LOCATION'"; exit 1; }
-  echo "[claude-stop] Working directory: $(pwd)"
+  echo "[house-stop] Working directory: $(pwd)"
 fi
 
 # ─── Kill helper ─────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ kill_pid() {
     if [ -n "$winpid" ]; then
       if taskkill //T //F //PID "$winpid" > /dev/null 2>&1; then
         KILLED=$((KILLED + 1))
-        echo "[claude-stop] Sent $label + all children home (PID $pid -> WinPID $winpid, tree kill)"
+        echo "[house-stop] Sent $label + all children home (PID $pid -> WinPID $winpid, tree kill)"
         return
       fi
     fi
@@ -72,11 +72,11 @@ kill_pid() {
   # Unix / fallback: standard signal
   if kill -"$SIGNAL" "$pid" 2>/dev/null; then
     KILLED=$((KILLED + 1))
-    echo "[claude-stop] Sent $label home (PID $pid)"
+    echo "[house-stop] Sent $label home (PID $pid)"
     return
   fi
 
-  echo "[claude-stop] $label refused to leave (PID $pid)"
+  echo "[house-stop] $label refused to leave (PID $pid)"
 }
 
 # Read a PID from a file and kill it
@@ -109,7 +109,7 @@ echo ""
 if [ -n "$LOCATION" ]; then
   # ── Location-scoped stop ────────────────────────────────────────────────
   START_PID=""
-  [ -f ".claude-start.lock" ] && START_PID=$(cat ".claude-start.lock" 2>/dev/null || true)
+  [ -f ".house-start.lock" ] && START_PID=$(cat ".house-start.lock" 2>/dev/null || true)
 
   if [ "$SIGNAL" = "TERM" ] && [ -n "$START_PID" ]; then
     kill_pid "$START_PID" "🏠 House Manager"
@@ -117,30 +117,30 @@ if [ -n "$LOCATION" ]; then
   else
     [ -n "$START_PID" ] && kill_pid "$START_PID" "🏠 House Manager"
     kill_from_status ".worker-status" "WORKER_PID" "🐱 Tom (worker)"
-    kill_from_status ".worker-status" "CLAUDE_PID" "🐱 Tom (claude)"
-    kill_from_file   ".claude-worker.pid"           "🐱 Tom (claude)"
-    kill_from_file ".claude-supervisor.pid" "👩🏽 Big Mamma"
-    kill_from_file ".claude-qa.pid" "🐶 Spike"
+    kill_from_status ".worker-status" "HOUSE_PID" "🐱 Tom (house)"
+    kill_from_file   ".house-worker.pid"           "🐱 Tom (house)"
+    kill_from_file ".house-supervisor.pid" "👩🏽 Big Mamma"
+    kill_from_file ".house-qa.pid" "🐶 Spike"
   fi
 
 else
   # ── Global stop (no --location) — kill ALL matching processes ──────────
-  for pattern in "claude-worker.sh" "claude-supervisor.sh" "claude-qa.sh" "claude-start.sh"; do
+  for pattern in "house-worker.sh" "house-supervisor.sh" "house-qa.sh" "house-start.sh"; do
     PIDS=$(ps -ef 2>/dev/null | grep "$pattern" | grep -v grep | awk '{print $2}' || true)
     if [ -n "$PIDS" ]; then
       for pid in $PIDS; do
         case "$pattern" in
-          "claude-worker.sh")     kill_pid "$pid" "🐱 Tom" ;;
-          "claude-supervisor.sh") kill_pid "$pid" "👩🏽 Big Mamma" ;;
-          "claude-qa.sh")         kill_pid "$pid" "🐶 Spike" ;;
-          "claude-start.sh")      kill_pid "$pid" "🏠 House Manager" ;;
+          "house-worker.sh")     kill_pid "$pid" "🐱 Tom" ;;
+          "house-supervisor.sh") kill_pid "$pid" "👩🏽 Big Mamma" ;;
+          "house-qa.sh")         kill_pid "$pid" "🐶 Spike" ;;
+          "house-start.sh")      kill_pid "$pid" "🏠 House Manager" ;;
         esac
       done
     fi
   done
 
   # Kill any tail -f on our log files
-  TAIL_PIDS=$(ps -ef 2>/dev/null | grep "tail -f claude-worker.log" | grep -v grep | awk '{print $2}' || true)
+  TAIL_PIDS=$(ps -ef 2>/dev/null | grep "tail -f house-worker.log" | grep -v grep | awk '{print $2}' || true)
   if [ -n "$TAIL_PIDS" ]; then
     for pid in $TAIL_PIDS; do
       kill_pid "$pid" "log tail"
@@ -148,12 +148,12 @@ else
   fi
 fi
 
-# ─── Sweep for orphaned claude processes (Windows safety net) ──────────────
+# ─── Sweep for orphaned house processes (Windows safety net) ──────────────
 
 if [ -f "/proc/self/winpid" ] && { [ -z "$LOCATION" ] || [ "$SIGNAL" = "KILL" ]; }; then
-  echo "[claude-stop] 🔍 Sweeping for orphaned claude processes..."
+  echo "[house-stop] 🔍 Sweeping for orphaned house processes..."
   ORPHANS=$(wmic process where "Name='node.exe'" get CommandLine,ProcessId //FORMAT:CSV 2>/dev/null | \
-    grep -i 'claude' | awk -F',' '{print $NF}' | tr -d '\r' | grep -oE '[0-9]+' || true)
+    grep -i 'house' | awk -F',' '{print $NF}' | tr -d '\r' | grep -oE '[0-9]+' || true)
   ORPHAN_COUNT=0
   for WPID in $ORPHANS; do
     [ -z "$WPID" ] && continue
@@ -163,13 +163,13 @@ if [ -f "/proc/self/winpid" ] && { [ -z "$LOCATION" ] || [ "$SIGNAL" = "KILL" ];
   done
   if [ "$ORPHAN_COUNT" -gt 0 ]; then
     KILLED=$((KILLED + ORPHAN_COUNT))
-    echo "[claude-stop] 💀 Killed $ORPHAN_COUNT orphaned claude process(es)"
+    echo "[house-stop] 💀 Killed $ORPHAN_COUNT orphaned house process(es)"
   fi
 fi
 
 # ─── Clean up stale files ───────────────────────────────────────────────────
 
-rm -f .worker-hibernate .claude-worker.pid .claude-supervisor.pid .claude-qa.pid .worker-status .qa-status .parallel-status-* .house-jerries .claude-start.lock
+rm -f .worker-hibernate .house-worker.pid .house-supervisor.pid .house-qa.pid .worker-status .qa-status .parallel-status-* .house-jerries .house-start.lock
 rm -rf .tasks.lock
 
 # ─── Reset in-progress tasks back to pending ───────────────────────────────
@@ -179,14 +179,14 @@ if [ -f "$TASK_FILE" ]; then
   STALE=$(grep -c '^\[!\] ' "$TASK_FILE" 2>/dev/null || true)
   if [ "${STALE:-0}" -gt 0 ]; then
     sedi 's/^\[!\] /[ ] /' "$TASK_FILE"
-    echo "[claude-stop] Reset $STALE in-progress task(s) back to pending in $TASK_FILE"
+    echo "[house-stop] Reset $STALE in-progress task(s) back to pending in $TASK_FILE"
   fi
 fi
 
 # Legacy cleanup: current Jerrys edit the shared tree directly. This only fires
 # for installs upgraded from the old worktree-based parallelism.
 if [ -d ".worktrees" ]; then
-  echo "[claude-stop] Cleaning up leftover Jerry worktree hideouts (legacy)..."
+  echo "[house-stop] Cleaning up leftover Jerry worktree hideouts (legacy)..."
   for wt in .worktrees/parallel-*; do
     [ -d "$wt" ] || continue
     branch=$(basename "$wt")

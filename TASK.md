@@ -1,6 +1,6 @@
 # TASKS.md — Task Queue Format
 
-This project uses an automated task processing system. Tasks are defined in `TASKS.md` and executed by autonomous Claude Code workers.
+This project uses an automated task processing system. Tasks are defined in `TASKS.md` and executed by autonomous House Code workers.
 
 ## Task Statuses
 
@@ -45,7 +45,7 @@ This project uses an automated task processing system. Tasks are defined in `TAS
 ## How Processing Works
 
 1. The primary worker scans `TASKS.md` for the first `[ ]` line
-2. Marks it `[!]` and executes it via Claude Code
+2. Marks it `[!]` and executes it via House Code
 3. On success: marks `[q]` (ready for QA) — on failure: marks `[-]`
 4. Moves to the next `[ ]` task
 5. Independent tasks may be executed in parallel by additional workers editing the shared tree directly (conflict-aware routing keeps their files disjoint)

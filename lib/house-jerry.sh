@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lib/house-jerry.sh — Jerry (parallel worker) management for Big Mamma
 #
-# Sourced by claude-supervisor.sh. Requires house-common.sh loaded first.
+# Sourced by house-supervisor.sh. Requires house-common.sh loaded first.
 #
 # Jerrys edit files directly in the shared working tree (no worktrees, no git
 # ops of their own) — Big Mamma handles all commits/pushes/merges.
@@ -63,7 +63,7 @@ First, think, reason, and log your thoughts in 4chan-style greentext format (sta
 
 # ─── Array State (initialized by supervisor before sourcing) ───────────────
 # P_PIDS[], P_TASK_LINES[], P_TASK_DESCS[], P_ACTIVE[] — one slot per Jerry,
-# pre-allocated by caller (claude-supervisor.sh).
+# pre-allocated by caller (house-supervisor.sh).
 
 # ─── Slot Management ──────────────────────────────────────────────────────
 
@@ -238,7 +238,7 @@ spawn_parallel_worker() {
   local task_line="$2"
   local task_desc="$3"
   local status_file=".parallel-status-$slot"
-  local log_file="claude-parallel-$slot.log"
+  local log_file="house-parallel-$slot.log"
 
   house_log "${_C_BLUE}▶ TASK STARTED ─── [Jerry #${slot}] #${task_line}: ${task_desc}${_C_RST}"
 
@@ -279,7 +279,7 @@ EOF
   jerry_role_prompt=$(get_jerry_role_prompt "$jerry_spec")
 
   # Build command (jerry role = fast/flash model)
-  CLAUDE_SPAWN=$(get_ai_cmd jerry "$AUTO_MODE")
+  HOUSE_SPAWN=$(get_ai_cmd jerry "$AUTO_MODE")
 
   # Build context for Jerry
   JERRY_CONTEXT=""
@@ -289,8 +289,8 @@ EOF
 Project context: $MAMMA_INSTRUCTIONS"
   fi
 
-  # Spawn Gemini/Claude in same directory as Tom — Jerry just edits files, Big Mamma handles git
-  ($CLAUDE_SPAWN "$jerry_role_prompt
+  # Spawn Gemini/House in same directory as Tom — Jerry just edits files, Big Mamma handles git
+  ($HOUSE_SPAWN "$jerry_role_prompt
 
 Task: $task_desc
 ${JERRY_CONTEXT}
