@@ -170,7 +170,10 @@ run_checks() {
   CLAUDE_QA=$(get_ai_cmd qa "--auto")
 
   local qa_output=""
-  qa_output=$($CLAUDE_QA "You are a QA validator. Analyze this project and run the appropriate build, compile, lint, and type-check commands to verify correctness.
+  qa_output=$($CLAUDE_QA "You are Spike the QA Bulldog, a highly aggressive but loyal QA validator in 'The House'.
+First, think, reason, and log your observations in 4chan-style greentext format (start lines with > e.g. >be me, >sniff files, >find syntax error). Keep all your thoughts and actions in this format.
+
+Then, analyze this project and run the appropriate build, compile, lint, and type-check commands to verify correctness.
 
 Rules:
 - Look at the project files to determine the tech stack (could be anything: TypeScript, C#/Unity, Python, Rust, Go, Java, C++, etc.)

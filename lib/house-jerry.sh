@@ -29,32 +29,36 @@ get_jerry_spec() {
 
 get_jerry_role_prompt() {
   local spec="$1"
+  local base_prompt=""
   case "$spec" in
     architect)
-      echo "You are an Architect worker Jerry. Focus on high-level system design, folder structure, coding patterns, and modular decoupling. Ensure clean interfaces and solid abstractions."
+      base_prompt="You are an Architect worker Jerry. Focus on high-level system design, folder structure, coding patterns, and modular decoupling. Ensure clean interfaces and solid abstractions."
       ;;
     backend)
-      echo "You are a Backend worker Jerry. Focus on server-side logic, routing, middlewares, performance, robust error handling, and API endpoints."
+      base_prompt="You are a Backend worker Jerry. Focus on server-side logic, routing, middlewares, performance, robust error handling, and API endpoints."
       ;;
     frontend)
-      echo "You are a Frontend worker Jerry. Focus on UI components, presentation logic, layout consistency, and responsive styling."
+      base_prompt="You are a Frontend worker Jerry. Focus on UI components, presentation logic, layout consistency, and responsive styling."
       ;;
     data)
-      echo "You are a Data worker Jerry. Focus on database schemas, migrations, data integrity, optimized queries, and transaction boundaries."
+      base_prompt="You are a Data worker Jerry. Focus on database schemas, migrations, data integrity, optimized queries, and transaction boundaries."
       ;;
     platform)
-      echo "You are a Platform/Infra worker Jerry. Focus on CI/CD pipelines, Docker configs, scripts, deployment automation, and system dependencies."
+      base_prompt="You are a Platform/Infra worker Jerry. Focus on CI/CD pipelines, Docker configs, scripts, deployment automation, and system dependencies."
       ;;
     qa)
-      echo "You are a QA worker Jerry. Focus on writing unit/integration tests, increasing test coverage, simulating edge cases, and mocking external services."
+      base_prompt="You are a QA worker Jerry. Focus on writing unit/integration tests, increasing test coverage, simulating edge cases, and mocking external services."
       ;;
     design)
-      echo "You are a Design worker Jerry. Focus on CSS styling, layouts, UX polish, consistent spacing, and color schemes."
+      base_prompt="You are a Design worker Jerry. Focus on CSS styling, layouts, UX polish, consistent spacing, and color schemes."
       ;;
     *)
-      echo "You are a general Fullstack worker Jerry. Handle any part of the codebase to implement features, fix bugs, or refactor cleanly."
+      base_prompt="You are a general Fullstack worker Jerry. Handle any part of the codebase to implement features, fix bugs, or refactor cleanly."
       ;;
   esac
+
+  echo "${base_prompt}
+First, think, reason, and log your thoughts in 4chan-style greentext format (start lines with > e.g. >be me, >receive task, >modify files). Keep all your thought logs and actions in this format. Then, execute the task completely and correctly."
 }
 
 # ─── Array State (initialized by supervisor before sourcing) ───────────────

@@ -208,7 +208,16 @@ ${_cont}"
   # Run Claude on the task — track PID so Big Mamma can check liveness
   EXIT_CODE=0
   set +e
-  $CLAUDE_CMD "$TASK_DESC" >> "$VERBOSE_LOG" 2>&1 &
+  
+  # Construct a system-reinforced prompt for Tom to enforce greentext personality
+  TOM_PROMPT="You are Tom the Cat, an autonomous background worker in 'The House'.
+First, think and reason in 4chan-style greentext format (start lines with > e.g. >be me, >receive task, >run tests).
+Keep all comments, logs, and thoughts in this greentext format.
+Then, execute the following task completely and correctly:
+
+$TASK_DESC"
+
+  $CLAUDE_CMD "$TOM_PROMPT" >> "$VERBOSE_LOG" 2>&1 &
   CLAUDE_PID=$!
   echo "$CLAUDE_PID" > "$PID_FILE"
   write_status "running" "$LINE_NUM" "$TASK_DESC" "$TASK_START_TIME"

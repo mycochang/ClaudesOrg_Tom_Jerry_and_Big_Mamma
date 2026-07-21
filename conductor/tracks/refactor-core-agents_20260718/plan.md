@@ -19,14 +19,14 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Supervisor & Parallel Workers (Big Mamma & Jerry)' (Protocol in workflow.md) [68b3e44]
 
 ## Phase 3: Greentext Persona & Skill Packaging
-- [ ] Task: Implement Greentext Humor Personalities
-    - [ ] Sub-task: Update Tom prompt templates in `claude-worker.sh` to require greentext.
-    - [ ] Sub-task: Update Spike prompt templates in `claude-qa.sh` to require greentext.
-    - [ ] Sub-task: Update Jerry role prompts in `lib/house-jerry.sh` to require greentext.
-- [ ] Task: Package as Gemini Extension Skill
-    - [ ] Sub-task: Create skill directory and `SKILL.md` under `~/.gemini/extensions/moar-jerry/`.
-    - [ ] Sub-task: Verify skill configuration and accessibility.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Greentext Persona & Skill Packaging' (Protocol in workflow.md)
+- [x] Task: Implement Greentext Humor Personalities
+    - [x] Sub-task: Update Tom prompt templates in `claude-worker.sh` to require greentext.
+    - [x] Sub-task: Update Spike prompt templates in `claude-qa.sh` to require greentext.
+    - [x] Sub-task: Update Jerry role prompts in `lib/house-jerry.sh` to require greentext.
+- [x] Task: Package as Gemini Extension Skill
+    - [x] Sub-task: Create skill directory and `SKILL.md` under `~/.gemini/extensions/moar-jerry/`.
+    - [x] Sub-task: Verify skill configuration and accessibility.
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Greentext Persona & Skill Packaging' (Protocol in workflow.md)
 
 ## Phase 4: Integration & Cleanup
 - [ ] Task: Complete Claude Code Gutting & File Renaming
