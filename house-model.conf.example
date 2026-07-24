@@ -44,8 +44,8 @@
 # ──────────────────────────────────────────────────────────────────────────────
 
 HOUSE_PROVIDER=gemini
-HOUSE_PLANNER_MODEL=gemini-3.1-pro
-HOUSE_WORKER_MODEL=gemini-3.1-pro
+HOUSE_PLANNER_MODEL=gemini-3.5-flash
+HOUSE_WORKER_MODEL=gemini-3.5-flash
 HOUSE_JERRY_MODEL=gemini-3.5-flash
 HOUSE_QA_MODEL=gemini-3.5-flash
 HOUSE_API_KEY=

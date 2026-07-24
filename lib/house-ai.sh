@@ -91,9 +91,10 @@ get_ai_cmd() {
       [ "$auto_mode" = "--auto" ] && cmd="$cmd --dangerously-skip-permissions"
       ;;
     gemini)
-      # Google Gemini CLI: gemini [--model MODEL] "prompt"
-      cmd="gemini"
+      # Google Gemini CLI: gemini -y --model MODEL -p "prompt"
+      cmd="gemini -y"
       [ -n "$model" ] && cmd="$cmd --model $model"
+      cmd="$cmd -p"
       ;;
     openai)
       # OpenAI-compatible CLI: openai [--model MODEL] "prompt"
@@ -119,4 +120,21 @@ get_ai_summary() {
   local qa="${_HAI_QA_MODEL:-default}"
   printf 'provider=%s planner=%s worker=%s jerry=%s qa=%s' \
     "$_HAI_PROVIDER" "$planner" "$worker" "$jerry" "$qa"
+}
+
+# ─── QA Output Parsing ───────────────────────────────────────────────────────
+#
+# Usage: errors=$(parse_qa_output "$raw_output")
+# Status: 0 = PASS, 1 = FAIL (errors in stdout), 2 = UNKNOWN (warnings/ambiguous)
+
+parse_qa_output() {
+  local output="$1"
+  if echo "$output" | grep -q "QA_RESULT:PASS"; then
+    return 0
+  elif echo "$output" | grep -q "QA_RESULT:FAIL"; then
+    echo "$output" | sed -n '/QA_RESULT:FAIL/,$p' | tail -n +2 | head -30
+    return 1
+  else
+    return 2
+  fi
 }

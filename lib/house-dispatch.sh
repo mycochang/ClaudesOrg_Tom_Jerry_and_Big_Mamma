@@ -4,7 +4,7 @@
 # Pre-Flight Task Analysis: Classifies tasks by complexity, file affinity,
 # and conflicts to enable intelligent routing and maximize parallelism.
 #
-# Sourced by claude-supervisor.sh. Requires house-common.sh loaded first.
+# Sourced by house-supervisor.sh. Requires house-common.sh loaded first.
 #
 # Globals read:  TASK_FILE, AUTO_MODE, ACTIVE_SECTION_START, ACTIVE_SECTION_END
 # Globals write: DISPATCH_ANALYZED_SECTION, TASK_COMPLEXITY[], TASK_FILES[],
@@ -26,10 +26,39 @@ declare -A TASK_CONFLICT_CLUSTER  # conflict group ID (tasks in same cluster = c
 DISPATCH_ANALYZED_SECTION=""      # tracks which section was analyzed
 DISPATCH_CACHE_FILE=".house-dispatch-cache"
 
+# ─── Helper: Parse analysis metadata into arrays ─────────────────────────
+
+parse_analysis_output() {
+  local analysis_output="$1"
+  local current_line=""
+  while IFS= read -r line; do
+    case "$line" in
+      TASK_LINE:*)
+        current_line="${line#TASK_LINE:}"
+        ;;
+      COMPLEXITY:*)
+        [ -n "$current_line" ] && TASK_COMPLEXITY[$current_line]="${line#COMPLEXITY:}"
+        ;;
+      FILES:*)
+        [ -n "$current_line" ] && TASK_FILES[$current_line]="${line#FILES:}"
+        ;;
+      TYPE:*)
+        [ -n "$current_line" ] && TASK_TYPE[$current_line]="${line#TYPE:}"
+        ;;
+      ESTIMATED_TIME:*)
+        [ -n "$current_line" ] && TASK_ESTIMATED_TIME[$current_line]="${line#ESTIMATED_TIME:}"
+        ;;
+      ---*)
+        current_line=""
+        ;;
+    esac
+  done <<< "$analysis_output"
+}
+
 # ─── Analysis Engine ───────────────────────────────────────────────────────
 
 analyze_task_batch() {
-  # Analyzes all pending tasks in the active section with ONE Claude call.
+  # Analyzes all pending tasks in the active section with ONE House call.
   # Returns 0 if analysis succeeded, 1 if failed or no tasks to analyze.
 
   local section_name="${1:-unknown}"
@@ -111,40 +140,18 @@ Task #${task_lines[$i]}: ${task_descs[$i]}
   done
 
   # Run AI analysis (provider + model from house-model.conf, planner role)
-  local claude_cmd
-  claude_cmd=$(get_ai_cmd planner "${AUTO_MODE:-}")
+  local house_cmd
+  house_cmd=$(get_ai_cmd planner "${AUTO_MODE:-}")
 
   local analysis_output=""
-  analysis_output=$($claude_cmd "$analysis_prompt" 2>&1) || {
+  analysis_output=$($house_cmd "$analysis_prompt" 2>&1) || {
     house_log "   🧠⚠ Analysis failed. Falling back to conservative estimates."
     fallback_analysis "${task_lines[@]}"
     return 1
   }
 
   # Parse the output into associative arrays
-  local current_line=""
-  while IFS= read -r line; do
-    case "$line" in
-      TASK_LINE:*)
-        current_line="${line#TASK_LINE:}"
-        ;;
-      COMPLEXITY:*)
-        [ -n "$current_line" ] && TASK_COMPLEXITY[$current_line]="${line#COMPLEXITY:}"
-        ;;
-      FILES:*)
-        [ -n "$current_line" ] && TASK_FILES[$current_line]="${line#FILES:}"
-        ;;
-      TYPE:*)
-        [ -n "$current_line" ] && TASK_TYPE[$current_line]="${line#TYPE:}"
-        ;;
-      ESTIMATED_TIME:*)
-        [ -n "$current_line" ] && TASK_ESTIMATED_TIME[$current_line]="${line#ESTIMATED_TIME:}"
-        ;;
-      ---*)
-        current_line=""
-        ;;
-    esac
-  done <<< "$analysis_output"
+  parse_analysis_output "$analysis_output"
 
   # Detect conflict clusters (tasks that touch overlapping files)
   detect_conflict_clusters "${task_lines[@]}"
@@ -219,7 +226,7 @@ files_overlap() {
 # ─── Fallback Analysis ────────────────────────────────────────────────────
 
 fallback_analysis() {
-  # Conservative estimates when Claude analysis fails
+  # Conservative estimates when House analysis fails
   local -a lines=("$@")
 
   for line in "${lines[@]}"; do

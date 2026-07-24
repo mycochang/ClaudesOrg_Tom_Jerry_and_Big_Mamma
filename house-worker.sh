@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# claude-worker.sh — 🐱 Tom the Cat: background task chaser extraordinaire
+# house-worker.sh — 🐱 Tom the Cat: background task chaser extraordinaire
 #
 # "I don't always chase tasks... actually, yes I do. It's literally my job."
 #                                                            — Tom
 #
 # Usage:
-#   ./claude-worker.sh                  # uses TASKS.md in current dir
-#   ./claude-worker.sh myfile.md        # custom task file
-#   ./claude-worker.sh TASKS.md --auto  # skip permission prompts (Tom goes FERAL)
+#   ./house-worker.sh                  # uses TASKS.md in current dir
+#   ./house-worker.sh myfile.md        # custom task file
+#   ./house-worker.sh TASKS.md --auto  # skip permission prompts (Tom goes FERAL)
 #
 # Task format in TASKS.md:
 #   [ ] Task description here      <- Tom's prey
@@ -24,17 +24,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 TASK_FILE="${1:-TASKS.md}"
 AUTO_MODE="${2:-}"
-LOG_FILE="claude-worker.log"
+LOG_FILE="house-worker.log"
 LOG_PREFIX="[TOM]"
 
 source "$SCRIPT_DIR/lib/house-common.sh"
 
 # ─── Worker-specific config ─────────────────────────────────────────────────
 
-VERBOSE_LOG="claude-worker-output.log"
+VERBOSE_LOG="house-worker-output.log"
 POLL_INTERVAL=10           # seconds between idle checks
 HIBERNATE_POLL=30          # seconds between checks while hibernating
-PID_FILE=".claude-worker.pid"
+PID_FILE=".house-worker.pid"
 STATUS_FILE=".worker-status"
 RECENTLY_COMPLETED=""      # dedup guard: hashes of recently completed tasks
 
@@ -54,7 +54,7 @@ write_status() {
   cat > "$STATUS_FILE" <<EOF
 STATE=$state
 WORKER_PID=$$
-CLAUDE_PID=${CLAUDE_PID:-}
+HOUSE_PID=${HOUSE_PID:-}
 TASK_LINE=$task_line
 TASK_DESC=$task_desc
 TASK_STARTED=$started
@@ -64,11 +64,11 @@ EOF
 
 # ─── Cleanup on exit ─────────────────────────────────────────────────────────
 
-CLAUDE_PID=""
+HOUSE_PID=""
 
 cleanup_worker() {
-  if [ -n "$CLAUDE_PID" ] && kill -0 "$CLAUDE_PID" 2>/dev/null; then
-    kill_tree "$CLAUDE_PID"
+  if [ -n "$HOUSE_PID" ] && kill -0 "$HOUSE_PID" 2>/dev/null; then
+    kill_tree "$HOUSE_PID"
   fi
   rm -f "$PID_FILE"
   rm -f "$STATUS_FILE"
@@ -198,32 +198,41 @@ ${_cont}"
   house_log "${_C_BLUE}▶ TASK STARTED ─── [Tom] #${LINE_NUM}: ${TASK_DESC}${_C_RST}"
 
   # Build AI command (provider + model from house-model.conf)
-  CLAUDE_CMD=$(get_ai_cmd worker "$AUTO_MODE")
+  HOUSE_CMD=$(get_ai_cmd worker "$AUTO_MODE")
 
   # Fingerprint the working tree BEFORE running — so we can prove Tom actually
   # changed something, not just that the CLI exited 0 (which it does even when
   # the AI does nothing, refuses, or just chats).
   TREE_BEFORE=$(house_tree_fingerprint)
 
-  # Run Claude on the task — track PID so Big Mamma can check liveness
+  # Run House on the task — track PID so Big Mamma can check liveness
   EXIT_CODE=0
   set +e
-  $CLAUDE_CMD "$TASK_DESC" >> "$VERBOSE_LOG" 2>&1 &
-  CLAUDE_PID=$!
-  echo "$CLAUDE_PID" > "$PID_FILE"
+  
+  # Construct a system-reinforced prompt for Tom to enforce greentext personality
+  TOM_PROMPT="You are Tom the Cat, an autonomous background worker in 'The House'.
+First, think and reason in 4chan-style greentext format (start lines with > e.g. >be me, >receive task, >run tests).
+Keep all comments, logs, and thoughts in this greentext format.
+Then, execute the following task completely and correctly:
+
+$TASK_DESC"
+
+  $HOUSE_CMD "$TOM_PROMPT" >> "$VERBOSE_LOG" 2>&1 &
+  HOUSE_PID=$!
+  echo "$HOUSE_PID" > "$PID_FILE"
   write_status "running" "$LINE_NUM" "$TASK_DESC" "$TASK_START_TIME"
 
   # Heartbeat: refresh UPDATED timestamp every 30s so the dashboard
   # knows Tom is still alive during long-running tasks
-  while kill -0 "$CLAUDE_PID" 2>/dev/null; do
+  while kill -0 "$HOUSE_PID" 2>/dev/null; do
     sleep 30
-    if kill -0 "$CLAUDE_PID" 2>/dev/null; then
+    if kill -0 "$HOUSE_PID" 2>/dev/null; then
       write_status "running" "$LINE_NUM" "$TASK_DESC" "$TASK_START_TIME"
     fi
   done
-  wait "$CLAUDE_PID"
+  wait "$HOUSE_PID"
   EXIT_CODE=$?
-  CLAUDE_PID=""
+  HOUSE_PID=""
   rm -f "$PID_FILE"
   set -e
 

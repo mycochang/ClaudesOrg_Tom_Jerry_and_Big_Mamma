@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lib/house-git.sh — Git operations for Big Mamma
 #
-# Sourced by claude-supervisor.sh. Requires house-common.sh loaded first.
+# Sourced by house-supervisor.sh. Requires house-common.sh loaded first.
 #
 # Globals read:  BRANCH, VERBOSE_LOG, PUSH_PENDING, MERGED_TO_MAIN
 # Globals write: PUSH_PENDING, MERGED_TO_MAIN

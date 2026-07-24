@@ -33,11 +33,11 @@ CONFIG_FILE = SCRIPT_DIR / "ui-locations.json"
 PORT = int(os.environ.get("HOUSE_PORT", 5005))
 
 LOG_MAP = {
-    "all": ["claude-supervisor.log", "claude-worker.log", "claude-qa.log", "claude-qa-sdike.log"],
-    "big_mamma": ["claude-supervisor.log"],
-    "tom": ["claude-worker.log"],
-    "spike": ["claude-qa.log"],
-    "sdike": ["claude-qa-sdike.log"],
+    "all": ["house-supervisor.log", "house-worker.log", "house-qa.log", "house-qa-sdike.log"],
+    "big_mamma": ["house-supervisor.log"],
+    "tom": ["house-worker.log"],
+    "spike": ["house-qa.log"],
+    "sdike": ["house-qa-sdike.log"],
 }
 
 INSTANCES_FILE = SCRIPT_DIR / ".house-instances"
@@ -94,10 +94,10 @@ def _find_bash():
 BASH = _find_bash()
 
 
-# ── Stop via claude-stop.sh (single source of truth for process management) ──
+# ── Stop via house-stop.sh (single source of truth for process management) ──
 
 def _run_stop_script(path, force=False, timeout=15):
-    """Delegate all stop/cleanup to claude-stop.sh.
+    """Delegate all stop/cleanup to house-stop.sh.
 
     This is the canonical way to stop a house instance. The stop script handles:
     - Process tree killing (Windows-aware taskkill /T /F)
@@ -108,7 +108,7 @@ def _run_stop_script(path, force=False, timeout=15):
     """
     if not BASH:
         return False
-    cmd = [BASH, str(SCRIPT_DIR / "claude-stop.sh"), "--location", path]
+    cmd = [BASH, str(SCRIPT_DIR / "house-stop.sh"), "--location", path]
     if force:
         cmd.insert(2, "--force")
     try:
@@ -120,11 +120,11 @@ def _run_stop_script(path, force=False, timeout=15):
         return False
 
 
-def _nuke_claude_processes():
-    """Nuclear fallback: find and kill ALL node.exe processes running claude.
+def _nuke_house_processes():
+    """Nuclear fallback: find and kill ALL node.exe processes running house.
 
     Uses wmic to query process command lines. This catches any orphaned
-    claude processes that survived the stop script cleanup.
+    house processes that survived the stop script cleanup.
     Returns the number of processes killed.
     """
     if sys.platform != "win32":
@@ -139,7 +139,7 @@ def _nuke_claude_processes():
             encoding="utf-8", errors="replace",
         )
         for line in r.stdout.splitlines():
-            if "claude" in line.lower():
+            if "house" in line.lower():
                 parts = line.strip().rstrip(",").split(",")
                 pid_str = parts[-1].strip() if parts else ""
                 if pid_str.isdigit():
@@ -236,7 +236,7 @@ def get_agents(loc):
     agents = []
 
     # Big Mamma — infer from lock file
-    running = os.path.exists(os.path.join(loc, ".claude-start.lock"))
+    running = os.path.exists(os.path.join(loc, ".house-start.lock"))
     agents.append({
         "id": "big_mamma", "name": "Big Mamma",
         "role": "Supervisor", "state": "running" if running else "offline", "task": "",
@@ -383,7 +383,7 @@ def api_overview():
     result = []
     for loc in locs:
         p = loc["path"]
-        running = os.path.exists(os.path.join(p, ".claude-start.lock"))
+        running = os.path.exists(os.path.join(p, ".house-start.lock"))
         tasks = parse_tasks(os.path.join(p, "TASKS.md"))
         result.append({
             "name": loc["name"], "path": p, "running": running,
@@ -404,7 +404,7 @@ def api_state():
     return jsonify({
         "agents": get_agents(path),
         "tasks": parse_tasks(os.path.join(path, "TASKS.md")),
-        "running": os.path.exists(os.path.join(path, ".claude-start.lock")),
+        "running": os.path.exists(os.path.join(path, ".house-start.lock")),
     })
 
 
@@ -464,7 +464,7 @@ def api_discover():
         if not path or not os.path.isdir(path):
             continue
         norm = path.replace("\\", "/")
-        lock = os.path.join(norm, ".claude-start.lock")
+        lock = os.path.join(norm, ".house-start.lock")
         if not os.path.exists(lock):
             continue
         if norm not in existing_paths:
@@ -560,7 +560,7 @@ def api_start():
         pass
 
     # Check for active lock (already running)
-    lock_file = os.path.join(path, ".claude-start.lock")
+    lock_file = os.path.join(path, ".house-start.lock")
     if os.path.exists(lock_file):
         try:
             old_pid = int(Path(lock_file).read_text(encoding="utf-8").strip())
@@ -573,9 +573,9 @@ def api_start():
             pass
 
     # Check start script exists
-    start_script = str(SCRIPT_DIR / "claude-start.sh")
+    start_script = str(SCRIPT_DIR / "house-start.sh")
     if not os.path.isfile(start_script):
-        return jsonify({"error": f"claude-start.sh not found in {SCRIPT_DIR}"}), 500
+        return jsonify({"error": f"house-start.sh not found in {SCRIPT_DIR}"}), 500
 
     # ── Launch ──
 
@@ -589,7 +589,7 @@ def api_start():
 
     try:
         # Redirect stderr to a log file for debugging (instead of DEVNULL)
-        start_log = os.path.join(path, "claude-start-stderr.log")
+        start_log = os.path.join(path, "house-start-stderr.log")
         with open(start_log, "w", encoding="utf-8") as err_f:
             subprocess.Popen(
                 cmd, cwd=str(SCRIPT_DIR),
@@ -605,7 +605,7 @@ def api_start():
 
 @app.route("/api/stop", methods=["POST"])
 def api_stop():
-    """Stop a location — delegates to claude-stop.sh for all process/state cleanup."""
+    """Stop a location — delegates to house-stop.sh for all process/state cleanup."""
     data = request.json or {}
     path = data.get("path", "")
     force = data.get("force", False)
@@ -633,9 +633,9 @@ def api_kill_switch():
     # Step 1: Force-stop via script (handles process trees, state, tasks, worktrees)
     _run_stop_script(path, force=True)
 
-    # Step 2: Nuclear sweep for any surviving orphaned claude processes
+    # Step 2: Nuclear sweep for any surviving orphaned house processes
     time.sleep(0.5)
-    orphans = _nuke_claude_processes()
+    orphans = _nuke_house_processes()
 
     # Step 3: Deregister from instances
     _deregister_instance(path)
@@ -670,17 +670,17 @@ def api_cancel_stop_all():
 
 
 def _execute_stop_all():
-    """Force-stop all running locations via claude-stop.sh."""
+    """Force-stop all running locations via house-stop.sh."""
     global _shutdown_timer
     locs = load_locations()
     for loc in locs:
         p = loc["path"]
-        lock = os.path.join(p, ".claude-start.lock")
+        lock = os.path.join(p, ".house-start.lock")
         if os.path.exists(lock):
             _run_stop_script(p, force=True, timeout=10)
 
     # Nuclear sweep for any remaining orphans
-    _nuke_claude_processes()
+    _nuke_house_processes()
 
     with _shutdown_lock:
         _shutdown_timer = None
@@ -760,7 +760,7 @@ _CONF_KEYS = ["HOUSE_PROVIDER", "HOUSE_PLANNER_MODEL", "HOUSE_WORKER_MODEL",
 
 def _read_model_conf():
     data = {k: "" for k in _CONF_KEYS}
-    data["HOUSE_PROVIDER"] = "claude"
+    data["HOUSE_PROVIDER"] = "house"
     if not MODEL_CONF_FILE.exists():
         return data
     for line in MODEL_CONF_FILE.read_text(encoding="utf-8").splitlines():

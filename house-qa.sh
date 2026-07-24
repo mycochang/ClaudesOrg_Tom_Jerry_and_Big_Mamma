@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# claude-qa.sh — 🐶 Spike the Bulldog (& 🐕 Sdike): quality enforcers
+# house-qa.sh — 🐶 Spike the Bulldog (& 🐕 Sdike): quality enforcers
 #
 # "Listen here, pussycat. You make a mess, I make you CLEAN it up."
 #                                                        — Spike
@@ -11,9 +11,9 @@
 # When the QA queue gets deep (5+), Sdike auto-spawns to help his brother.
 #
 # Usage:
-#   ./claude-qa.sh                  # uses TASKS.md (as Spike)
-#   ./claude-qa.sh TASKS.md         # custom task file (as Spike)
-#   ./claude-qa.sh TASKS.md sdike   # run as Sdike (Spike's brother)
+#   ./house-qa.sh                  # uses TASKS.md (as Spike)
+#   ./house-qa.sh TASKS.md         # custom task file (as Spike)
+#   ./house-qa.sh TASKS.md sdike   # run as Sdike (Spike's brother)
 
 set -u
 
@@ -27,12 +27,12 @@ IDENTITY="${2:-spike}"
 # ─── Identity: Spike or Sdike ───────────────────────────────────────────────
 
 if [ "$IDENTITY" = "sdike" ]; then
-  LOG_FILE="claude-qa-sdike.log"
+  LOG_FILE="house-qa-sdike.log"
   LOG_PREFIX="[SDIKE]"
   QA_ICON="🐕"
   QA_NAME="Sdike"
 else
-  LOG_FILE="claude-qa.log"
+  LOG_FILE="house-qa.log"
   LOG_PREFIX="[SPIKE]"
   QA_ICON="🐶"
   QA_NAME="Spike"
@@ -167,10 +167,13 @@ run_checks() {
 
   # Let the AI analyze the project and run whatever checks are appropriate.
   # This works for any stack: web, mobile, game dev, backend, ML, etc.
-  CLAUDE_QA=$(get_ai_cmd qa "--auto")
+  HOUSE_QA=$(get_ai_cmd qa "--auto")
 
   local qa_output=""
-  qa_output=$($CLAUDE_QA "You are a QA validator. Analyze this project and run the appropriate build, compile, lint, and type-check commands to verify correctness.
+  qa_output=$($HOUSE_QA "You are Spike the QA Bulldog, a highly aggressive but loyal QA validator in 'The House'.
+First, think, reason, and log your observations in 4chan-style greentext format (start lines with > e.g. >be me, >sniff files, >find syntax error). Keep all your thoughts and actions in this format.
+
+Then, analyze this project and run the appropriate build, compile, lint, and type-check commands to verify correctness.
 
 Rules:
 - Look at the project files to determine the tech stack (could be anything: TypeScript, C#/Unity, Python, Rust, Go, Java, C++, etc.)
@@ -181,18 +184,23 @@ Rules:
 - If there ARE errors, respond with exactly: QA_RESULT:FAIL followed by a summary of errors (max 30 lines)
 - Always start your final verdict line with QA_RESULT:PASS or QA_RESULT:FAIL" 2>&1) || true
 
-  if echo "$qa_output" | grep -q "QA_RESULT:PASS"; then
+  local errors=""
+  local qa_status=0
+  set +e
+  errors=$(parse_qa_output "$qa_output")
+  qa_status=$?
+  set -e
+
+  if [ "$qa_status" -eq 0 ]; then
     house_log "$QA_ICON✓ *tail wag* All checks clean!"
     QA_ERRORS=""
     return 0
-  elif echo "$qa_output" | grep -q "QA_RESULT:FAIL"; then
-    local errors
-    errors=$(echo "$qa_output" | sed -n '/QA_RESULT:FAIL/,$p' | tail -n +2 | head -30)
+  elif [ "$qa_status" -eq 1 ]; then
     house_log "$QA_ICON💢 GRRR! Errors found! WHO DID THIS?!"
     QA_ERRORS="$errors"
     return 1
   else
-    # Claude didn't return a clear verdict — treat as pass with warning
+    # Gemini/House didn't return a clear verdict — treat as pass with warning
     house_log "$QA_ICON❓ $QA_NAME couldn't determine a clear verdict — allowing pass with warning"
     QA_ERRORS=""
     return 0

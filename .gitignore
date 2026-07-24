@@ -10,3 +10,7 @@ build/
 
 # Contains HOUSE_API_KEY — never commit. Use house-model.conf.example as the template.
 house-model.conf
+
+# Conductor spec-driven development framework metadata and plans
+conductor/
+*.log.old

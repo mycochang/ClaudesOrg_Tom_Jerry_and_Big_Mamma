@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# claude-supervisor.sh — 👩🏽 Big Mamma: she runs this house and EVERYBODY knows it
+# house-supervisor.sh — 👩🏽 Big Mamma: she runs this house and EVERYBODY knows it
 #
 # "I don't ask twice. I don't ASK once. I TELL."
 #                                        — Big Mamma
 #
 # Usage:
-#   ./claude-supervisor.sh                                    # auto-detect branch
-#   ./claude-supervisor.sh my-feature-branch                  # explicit branch
-#   ./claude-supervisor.sh my-dev TASKS.md                   # branch + task file
-#   ./claude-supervisor.sh my-dev TASKS.md --main            # merge to main when done
-#   ./claude-supervisor.sh my-dev TASKS.md --main --auto     # auto mode for parallel
-#   ./claude-supervisor.sh my-dev TASKS.md --main --auto 4   # 4 Jerry slots
+#   ./house-supervisor.sh                                    # auto-detect branch
+#   ./house-supervisor.sh my-feature-branch                  # explicit branch
+#   ./house-supervisor.sh my-dev TASKS.md                   # branch + task file
+#   ./house-supervisor.sh my-dev TASKS.md --main            # merge to main when done
+#   ./house-supervisor.sh my-dev TASKS.md --main --auto     # auto mode for parallel
+#   ./house-supervisor.sh my-dev TASKS.md --main --auto 4   # 4 Jerry slots
 #
 # Architecture:
 #   Big Mamma (the boss) coordinates:
-#     - 🐱 Tom (claude-worker.sh) — primary task chaser
+#     - 🐱 Tom (house-worker.sh) — primary task chaser
 #     - 🐭 Nx Jerry — parallel sneaky workers (edit the shared tree directly)
-#     - 🐶 Spike (claude-qa.sh) — quality enforcer
+#     - 🐶 Spike (house-qa.sh) — quality enforcer
 #   Big Mamma handles: commits, pushes, merges, hibernation, stale recovery.
 
 set -u
@@ -30,7 +30,7 @@ TASK_FILE="${2:-TASKS.md}"
 MERGE_MAIN="${3:-}"
 AUTO_MODE="${4:-}"
 MAX_PARALLEL="${5:-2}"
-LOG_FILE="claude-supervisor.log"
+LOG_FILE="house-supervisor.log"
 LOG_PREFIX="[BIG MAMMA]"
 
 source "$SCRIPT_DIR/lib/house-common.sh"
@@ -67,7 +67,7 @@ QA_STATE=""
 QA_CHECKING_TASKS=""
 
 # Verbose log
-VERBOSE_LOG="claude-supervisor-verbose.log"
+VERBOSE_LOG="house-supervisor-verbose.log"
 
 # ─── Jerry (parallel workers) — initialize arrays before sourcing ──────────
 
@@ -90,14 +90,14 @@ source "$SCRIPT_DIR/lib/house-jerry.sh"
 # ─── Tom's status ───────────────────────────────────────────────────────────
 
 read_worker_status() {
-  WSTAT_STATE="" WSTAT_WORKER_PID="" WSTAT_CLAUDE_PID=""
+  WSTAT_STATE="" WSTAT_WORKER_PID="" WSTAT_HOUSE_PID=""
   WSTAT_TASK_LINE="" WSTAT_TASK_DESC="" WSTAT_TASK_STARTED="" WSTAT_UPDATED=""
   [ -f "$WORKER_STATUS_FILE" ] || return 1
   while IFS='=' read -r key value; do
     case "$key" in
       STATE) WSTAT_STATE="$value" ;;
       WORKER_PID) WSTAT_WORKER_PID="$value" ;;
-      CLAUDE_PID) WSTAT_CLAUDE_PID="$value" ;;
+      HOUSE_PID) WSTAT_HOUSE_PID="$value" ;;
       TASK_LINE) WSTAT_TASK_LINE="$value" ;;
       TASK_DESC) WSTAT_TASK_DESC="$value" ;;
       TASK_STARTED) WSTAT_TASK_STARTED="$value" ;;
@@ -137,9 +137,9 @@ read_qa_status() {
   return 0
 }
 
-# ─── Claude liveness check ──────────────────────────────────────────────────
+# ─── House liveness check ──────────────────────────────────────────────────
 
-is_claude_alive() {
+is_house_alive() {
   if [ -f "$WORKER_PID_FILE" ]; then
     local pid
     pid=$(cat "$WORKER_PID_FILE" 2>/dev/null)
@@ -152,7 +152,7 @@ is_claude_alive() {
 
 # ─── Tom management (Big Mamma assigns tasks directly) ──────────────────────
 
-WORKER_VERBOSE_LOG="claude-worker-output.log"
+WORKER_VERBOSE_LOG="house-worker-output.log"
 TOM_PID=""
 TOM_ACTIVE=false
 TOM_TASK_LINE=""
@@ -278,7 +278,7 @@ ${_ccont}"
     cat > "$WORKER_STATUS_FILE" <<EOF
 STATE=running
 WORKER_PID=$$
-CLAUDE_PID=$TOM_PID
+HOUSE_PID=$TOM_PID
 TASK_LINE=$cand_line
 TASK_DESC=$safe_desc
 TASK_STARTED=$TOM_TASK_STARTED
@@ -286,7 +286,7 @@ UPDATED=$(date +%s)
 EOF
 
     house_log "${_C_BLUE}▶ TASK STARTED ─── [Tom] #${cand_line} $route_reason: ${cand_desc}${_C_RST}"
-    house_log "   🐱 Tom pounced! (Claude PID $TOM_PID)"
+    house_log "   🐱 Tom pounced! (House PID $TOM_PID)"
     return 0
   done
 
@@ -331,7 +331,7 @@ EOF
     cat > "$WORKER_STATUS_FILE" <<EOF
 STATE=running
 WORKER_PID=$$
-CLAUDE_PID=$TOM_PID
+HOUSE_PID=$TOM_PID
 TASK_LINE=$TOM_TASK_LINE
 TASK_DESC=$safe_desc
 TASK_STARTED=$TOM_TASK_STARTED
@@ -422,14 +422,14 @@ if ! git config --get-all safe.directory | grep -qF "$REPO_GIT_DIR" 2>/dev/null;
   fi
 fi
 
-# ─── Read CLAUDE.md and Mamma Instructions ─────────────────────────────────
+# ─── Read HOUSE.md and Mamma Instructions ─────────────────────────────────
 
-CLAUDE_MD_CONTENT=""
-if [ -f "CLAUDE.md" ]; then
-  CLAUDE_MD_CONTENT=$(cat "CLAUDE.md" 2>/dev/null | head -200)
-  house_log "👩🏽📖 Big Mamma read the CLAUDE.md. She knows what's what."
+HOUSE_MD_CONTENT=""
+if [ -f "HOUSE.md" ]; then
+  HOUSE_MD_CONTENT=$(cat "HOUSE.md" 2>/dev/null | head -200)
+  house_log "👩🏽📖 Big Mamma read the HOUSE.md. She knows what's what."
 else
-  house_log "👩🏽 No CLAUDE.md found. Big Mamma's flying blind — but she's BEEN doing this."
+  house_log "👩🏽 No HOUSE.md found. Big Mamma's flying blind — but she's BEEN doing this."
 fi
 
 MAMMA_INSTRUCTIONS=""
@@ -490,7 +490,7 @@ house_log "╚══════════════════════
 house_log "Branch: $BRANCH"
 house_log "Task file: $TASK_FILE"
 house_log "Auto mode: ${AUTO_MODE:-off}"
-house_log "CLAUDE.md: $([ -n "$CLAUDE_MD_CONTENT" ] && echo 'loaded ✓' || echo 'not found')"
+house_log "HOUSE.md: $([ -n "$HOUSE_MD_CONTENT" ] && echo 'loaded ✓' || echo 'not found')"
 house_log "Mamma Instructions: $([ -n "$MAMMA_INSTRUCTIONS" ] && echo 'loaded ✓' || echo 'none')"
 house_log "Jerry slots: $MAX_PARALLEL"
 house_log "AI config: $(get_ai_summary)"
