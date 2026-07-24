@@ -7,10 +7,10 @@
       "Bash(chmod +x \"D:/Users/lazar/Tom, Jerry, and Big Mamma/Start Dashboard.command\")",
       "Bash(timeout 3 python ui.py)",
       "Bash(grep -v \"^$\\\\|^[[:space:]]*$\")",
-      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/claude-supervisor.sh\")",
-      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/claude-worker.sh\")",
-      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/claude-qa.sh\")",
-      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/claude-start.sh\")"
+      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/house-supervisor.sh\")",
+      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/house-worker.sh\")",
+      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/house-qa.sh\")",
+      "Bash(bash -n \"D:/Users/lazar/Tom, Jerry, and Big Mamma/house-start.sh\")"
     ]
   }
 }

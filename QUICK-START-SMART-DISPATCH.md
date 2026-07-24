@@ -40,7 +40,7 @@ SMART routing: 12.7 minutes
 Smart dispatch is **enabled by default**. Just start The House normally:
 
 ```bash
-./claude-start.sh --auto --jerries 2
+./house-start.sh --auto --jerries 2
 ```
 
 **What's different**:
@@ -56,10 +56,10 @@ Watch the logs for smart routing decisions:
 
 ```bash
 # See only dispatch-related logs
-tail -f claude-supervisor.log | grep "🧠"
+tail -f house-supervisor.log | grep "🧠"
 
 # Full log
-tail -f claude-supervisor.log
+tail -f house-supervisor.log
 ```
 
 **Key log messages**:
@@ -76,7 +76,7 @@ tail -f claude-supervisor.log
 ## 🎯 What Smart Dispatch Does
 
 ### 1. Analyzes Tasks (Once Per Section)
-When a new section starts, Big Mamma calls Claude **once** to analyze ALL pending tasks:
+When a new section starts, Big Mamma calls AI **once** to analyze ALL pending tasks:
 - Complexity (light/medium/heavy)
 - Files each task will touch
 - Conflict clusters (tasks that can't run together)
@@ -96,7 +96,7 @@ Jerrys only get tasks that don't conflict with:
 
 ### Disable Smart Dispatch (Revert to FIFO)
 
-Edit `claude-supervisor.sh` and comment out line ~475:
+Edit `house-supervisor.sh` and comment out line ~475:
 
 ```bash
 # analyze_task_batch "$ACTIVE_SECTION_NAME" || true
@@ -149,7 +149,7 @@ rm .house-dispatch-cache
 ./simulate-dispatch.sh TASKS.md --jerries 4
 
 # If simulation shows improvement, run it:
-./claude-start.sh --auto --jerries 4
+./house-start.sh --auto --jerries 4
 ```
 
 ### Experiment 2: Task Granularity
@@ -194,10 +194,10 @@ Simulation will show if grouping improves parallelism.
 
 ### Analysis Fails
 
-**Symptom**: `🧠⚠ Analysis failed (Claude error)`
+**Symptom**: `🧠⚠ Analysis failed (AI error)`
 
 **Fixes**:
-1. Check Claude API status
+1. Check AI API status
 2. Verify TASKS.md format (tasks must be `[ ] description`)
 3. Clear cache: `rm .house-dispatch-cache`
 4. Retry: System auto-falls back to conservative estimates
@@ -207,7 +207,7 @@ Simulation will show if grouping improves parallelism.
 **Symptom**: Jerrys report merge conflicts despite smart routing
 
 **Causes**:
-- Claude's file prediction was inaccurate
+- AI's file prediction was inaccurate
 - Tasks create files dynamically (unknowable paths)
 - Shared configs (`.gitignore`, `package.json`) touched by multiple tasks
 
@@ -248,8 +248,8 @@ Simulation will show if grouping improves parallelism.
 ## 🎉 Quick Wins
 
 1. **Run simulation first**: `./simulate-dispatch.sh TASKS.md`
-2. **Start The House**: `./claude-start.sh --auto --jerries 2`
-3. **Watch logs**: `tail -f claude-supervisor.log | grep "🧠"`
+2. **Start The House**: `./house-start.sh --auto --jerries 2`
+3. **Watch logs**: `tail -f house-supervisor.log | grep "🧠"`
 4. **Enjoy**: 40% faster, zero conflicts
 
 **Smart Dispatch is live. Your tasks just got smarter.**

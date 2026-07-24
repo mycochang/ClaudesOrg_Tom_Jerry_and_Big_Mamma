@@ -1,4 +1,4 @@
-# Claude Task Queue
+# House Task Queue
 
 Tasks are processed top-to-bottom.
 - `[ ]` = pending
@@ -9,44 +9,35 @@ Tasks are processed top-to-bottom.
 
 ## Mamma Instructions
 
-This is a bash-based AI task orchestration system with smart dispatch capabilities.
-Frontend uses bash scripts, backend is supervisor logic.
-Key files: lib/house-*.sh, claude-supervisor.sh, claude-worker.sh
+- **Project Type & Tech Stack:** A pure Bash-based multi-agent AI task orchestration system with a Python/Flask-based web dashboard interface.
+- **Directory Structure:**
+  - Core scripts in the root directory: `house-start.sh`, `house-stop.sh`, `house-supervisor.sh`, `house-worker.sh`, `house-qa.sh`, `house-tmux.sh`, `simulate-dispatch.sh`.
+  - Core library helpers in `/lib`: `house-ai.sh`, `house-common.sh`, `house-dispatch.sh`, `house-git.sh`, `house-jerry.sh`, `house-tasks.sh`.
+  - Web UI in root: `ui.py` (Flask backend), `ui.html` (interactive web dashboard).
+  - Test files in `/tests`: `test_house_ai.sh`, `test_house_e2e.sh`.
+- **Key Conventions & Constraints:**
+  - Code changes must be made directly to the scripts or markdown documentation without modifying git states.
+  - DO NOT execute build, install, test, or git commands during task execution. Big Mamma (the supervisor) handles all git operations (committing, pushing, and merging).
+  - Workers use the 4chan-style greentext format (lines starting with `>`) for thought logging and task execution summaries.
+- **Testing Expectations:**
+  - System is validated by Spike (`house-qa.sh`) which monitors `[q]` tasks and executes the test suite.
+  - Ensure all scripts remain POSIX-compliant, shell-parseable (checked with `bash -n`), and robust against edge cases.
+- **Files NOT to be Touched:**
+  - `house-model.conf.example` (or `house-model.conf` if present, unless explicitly updating keys).
+  - `.git/` folder and other internal Git system configurations.
 
 __________________________________________________________________________
 
-[ ] Add input validation to the analyze_task_batch function in lib/house-dispatch.sh
-    Ensure section_name is not empty and TASK_FILE exists before processing
+[x] WIPE legacy references and document the new house architecture in README.md
+    Refactor README.md to remove any lingering references to 'claude-*' or 'Claude Code'
+    and update all script and log filenames to their new 'house-*' names. Document
+    the new house-tmux.sh dashboard and the moar-jerry OpenCode skill.
 
-[ ] Create unit tests for can_parallelize_with function
-    Test cases: solo tasks, conflict clusters, same cluster, different clusters
+[x] UPDATE all helper guides and markdown documentation
+    Modify SMART-DISPATCH.md and QUICK-START-SMART-DISPATCH.md to use the renamed
+    scripts (house-start.sh, house-stop.sh, house-supervisor.sh) and remove any
+    'Claude' references. Ensure all links and file paths are correct.
 
-[ ] Refactor the conflict detection algorithm in detect_conflict_clusters
-    Optimize the nested loops to reduce O(n²) complexity for large task sets
-
-[ ] Add logging for cache hits/misses in load_dispatch_cache
-    Track when cache is used vs fresh analysis to measure performance
-
-[ ] Update simulate-dispatch.sh to support JSON output format
-    Add --json flag that outputs results in machine-readable format
-
-[ ] Fix edge case in fill_jerry_slots where empty CAND_LINES causes error
-    Add bounds checking before accessing array elements
-
-[ ] Implement fallback_analysis timeout handling
-    If analysis takes >60s, return conservative estimates immediately
-
-[ ] Add metrics collection to house-common.sh
-    Track: task completion times, worker utilization, conflict rate
-
-[ ] Create visualization script for .house-dispatch-cache
-    Generate ASCII art dependency graph showing conflict clusters
-
-[ ] Optimize files_overlap function to use hash tables
-    Current string iteration is slow for tasks with many files
-
-[ ] Add support for manual task hints in TASKS.md
-    Allow users to specify [HEAVY] or [LIGHT] tags to override analysis
-
-[ ] Implement cache invalidation based on file modification times
-    Clear cache if any source files changed since last analysis
+[x] REFACTOR Mamma Instructions in TASKS.md and clean up the workspace
+    Ensure any other markdown files or configurations are clean, and audit the
+    repository for any temporary or redundant files from the refactoring.

@@ -1,14 +1,14 @@
 # Tom, Jerry & Big Mamma Production System
 ##  THE HOUSE
 
-  Autonomous Claude task processing system
+  Autonomous House task processing system
 
     Big Mamma .............. Supervisor (runs the house, bosses everyone)
     Tom the Cat ............ Primary Worker (chases tasks like mice)
     Jerry xN ............... Parallel Workers (edit the shared tree, specializable)
     Spike the Bulldog ...... QA Enforcer (nobody ships bugs on HIS watch)
 
-  Five bash scripts, a web dashboard, and one glorious household of
+  Six bash scripts, a web dashboard, and one glorious household of
   barely-controlled chaos. Self-healing, auto-pushing, parallel-executing,
   and funny about it.
 
@@ -17,24 +17,27 @@
 
 ##  THE CAST (FILES)
 
-  claude-start.sh       Opens the House -- launches everyone in one command.
+  house-start.sh       Opens the House -- launches everyone in one command.
                         Ctrl+C = Big Mamma kicks everyone out.
 
-  claude-worker.sh      Tom -- reads TASKS.md, pounces on the first
-                        pending task, runs Claude Code on it, marks it
-                        [q] for QA, repeats.
+  house-worker.sh      Tom -- reads TASKS.md, pounces on the first
+                        pending task, runs the configured AI provider CLI (e.g.,
+                        Gemini, Claude, OpenAI) on it, marks it [q] for QA, repeats.
 
-  claude-supervisor.sh  Big Mamma -- coordinates all workers, deploys
+  house-supervisor.sh  Big Mamma -- coordinates all workers, deploys
                         up to N Jerrys on independent tasks (shared tree,
                         conflict-aware routing), commits, pushes, cleans
                         up, bosses everyone.
 
-  claude-qa.sh          Spike -- monitors [q] tasks, sniffs for
+  house-qa.sh          Spike -- monitors [q] tasks, sniffs for
                         build/lint/type errors, promotes to [x] on pass,
                         injects fix tasks when he finds a mess.
 
-  claude-stop.sh        Big Mamma says "EVERYBODY OUT!" -- kills all
+  house-stop.sh        Big Mamma says "EVERYBODY OUT!" -- kills all
                         processes and cleans up state files.
+
+  house-tmux.sh        📺 Tmux Dashboard -- launches the multi-agent cartoon swarm
+                        in structured windows and panes for real-time visual tracking.
 
   ui.py + ui.html       Web dashboard (Flask). Live status, log streaming,
                         task editing, Jerry specialization controls.
@@ -51,13 +54,13 @@
   1. Write your tasks in TASKS.md (see format below)
   2. Run:
 
-     ./claude-start.sh --auto
+     ./house-start.sh --auto
 
   That's it. Tom chases tasks, Spike validates, Big Mamma pushes.
 
   To work on a project in a different directory:
 
-     ./claude-start.sh --auto --location D:/Projects/MyApp
+     ./house-start.sh --auto --location D:/Projects/MyApp
 
   WEB DASHBOARD
 
@@ -76,6 +79,38 @@
   - Start/Stop controls for the House
   - Multi-project support (manage multiple --location instances)
   - Auto-discovers running instances
+
+  TMUX DASHBOARD (house-tmux.sh)
+
+  The tmux dashboard gives you a structured, multi-pane terminal interface to watch the 
+  cartoon swarm in real-time. Start it with:
+
+     ./house-tmux.sh --jerries 2
+
+  Features:
+  - Automatically manages existing sessions (cleans up stale ones on startup)
+  - Window 0 ("Tasks"): Displays a live view of TASKS.md using `watch`
+  - Window 1 ("Orchestrator"):
+    - Left pane: The main orchestrator (`house-start.sh`) running in foreground
+    - Right pane: Real-time stream of Tom's raw output log (`house-worker-output.log`)
+  - Window 2 ("Jerrys"):
+    - Dynamic vertically split panes for each running Jerry worker, streaming their
+      respective `house-parallel-N.log` files
+
+  Usage:
+     ./house-tmux.sh --jerries 2
+     ./house-tmux.sh --auto --jerries 4
+
+  OPENCODE EXTENSION SKILL (moar-jerry)
+
+  The autonomous house architecture is packaged as a reusable extension skill for the 
+  Gemini and OpenCode CLIs under the name `moar-jerry`.
+
+  - Location: Sourced from `~/.gemini/extensions/moar-jerry` (or local repository config)
+  - Capability: Allows any higher-level agent to spawn, configure (e.g., specialized roles),
+    and orchestrate the full "Jerry Swarm" inside the tmux dashboard on command.
+  - Integrates seamlessly with local project environments to run independent refactoring,
+    documentation, testing, and debugging tasks in parallel.
 
 TASK FILE FORMAT (TASKS.md)
 
@@ -109,33 +144,37 @@ TASK FILE FORMAT (TASKS.md)
 
   COMMANDS
 
-  ./claude-start.sh                                    Defaults: CWD, TASKS.md
-  ./claude-start.sh --auto                             Skip permission prompts
-  ./claude-start.sh --location D:/Projects/MyApp       Work in another directory
-  ./claude-start.sh --branch wed-dev                   Push to a specific branch
-  ./claude-start.sh --tasks TODO.md                    Use a different task file
-  ./claude-start.sh --jerries 4                        Spawn 4 parallel Jerry workers
-  ./claude-start.sh --jerries 0                        Disable parallel workers
-  ./claude-start.sh --main                             Merge to main when done
-  ./claude-start.sh --auto --location D:/Projects/MyApp --branch feat --main
+  ./house-start.sh                                    Defaults: CWD, TASKS.md
+  ./house-start.sh --auto                             Skip permission prompts
+  ./house-start.sh --location D:/Projects/MyApp       Work in another directory
+  ./house-start.sh --branch wed-dev                   Push to a specific branch
+  ./house-start.sh --tasks TODO.md                    Use a different task file
+  ./house-start.sh --jerries 4                        Spawn 4 parallel Jerry workers
+  ./house-start.sh --jerries 0                        Disable parallel workers
+  ./house-start.sh --main                             Merge to main when done
+  ./house-start.sh --auto --location D:/Projects/MyApp --branch feat --main
 
-  ./claude-stop.sh                                     Big Mamma kicks everyone out
-  ./claude-stop.sh --force                             Big Mamma grabs the rolling pin
-  ./claude-stop.sh --location D:/Projects/MyApp        Close up a specific house
+  ./house-tmux.sh                                     Launch swarm inside tmux dashboard (default 2 Jerries)
+  ./house-tmux.sh --jerries 4                         Launch tmux dashboard with 4 parallel Jerries
+  ./house-tmux.sh --auto --jerries 2                  Launch tmux dashboard, skip permission prompts
+
+  ./house-stop.sh                                     Big Mamma kicks everyone out
+  ./house-stop.sh --force                             Big Mamma grabs the rolling pin
+  ./house-stop.sh --location D:/Projects/MyApp        Close up a specific house
 
   You can also run the cast separately in multiple terminals:
 
-    Terminal 1:  ./claude-worker.sh TASKS.md --auto          # Tom
-    Terminal 2:  ./claude-qa.sh TASKS.md                     # Spike
-    Terminal 3:  ./claude-supervisor.sh wed-dev TASKS.md "" --auto  # Big Mamma
+    Terminal 1:  ./house-worker.sh TASKS.md --auto          # Tom
+    Terminal 2:  ./house-qa.sh TASKS.md                     # Spike
+    Terminal 3:  ./house-supervisor.sh wed-dev TASKS.md "" --auto  # Big Mamma
 
   HOW IT WORKS
 
-  TOM THE CAT (claude-worker.sh)
+  TOM THE CAT (house-worker.sh)
   ──────────────────────────────────
   1. Scans TASKS.md for the first line starting with [ ]
   2. POUNCES! Marks it [!] (in progress)
-  3. Runs: claude -p "task description"
+  3. Runs: the configured AI provider CLI (e.g., gemini, claude, or openai) with the task prompt
   4. If exit 0 -> marks [q] (ready for QA) "Tom CAUGHT it!"
      If exit != 0 -> marks [-] "*SPLAT* Tom ran into a wall!"
   5. Catches his breath for 2 seconds, then chases the next [ ] task
@@ -145,7 +184,7 @@ TASK FILE FORMAT (TASKS.md)
   JERRY xN (spawned by Big Mamma)
   ────────────────────────────────────
   Big Mamma analyzes pending tasks for independence. When Tom is busy
-  and 2+ tasks are pending, she asks Claude to identify tasks that can
+  and 2+ tasks are pending, she asks House to identify tasks that can
   safely run in parallel (different files/features, no dependencies).
 
   Jerry count is configurable with --jerries N (default: 2). All Jerrys
@@ -188,7 +227,7 @@ TASK FILE FORMAT (TASKS.md)
   Jerrys are instructed to edit files only (no builds, installs, or git
   commands) since Spike validates everything after commit.
 
-  BIG MAMMA (claude-supervisor.sh)
+  BIG MAMMA (house-supervisor.sh)
   ─────────────────────────────────
   1. Every 15 seconds, counts completed tasks in TASKS.md
   2. If new [q] tasks detected:
@@ -203,13 +242,13 @@ TASK FILE FORMAT (TASKS.md)
   7. If all tasks done, sends Tom to sleep ("I got my EYE on you")
   8. Optionally merges to main ("Moving this to the MAIN STAGE!")
 
-  SPIKE THE BULLDOG (claude-qa.sh)
+  SPIKE THE BULLDOG (house-qa.sh)
   ────────────────────────────────
   Monitors TASKS.md for [q] (QA-ready) tasks. When detected:
 
   1. Waits for Tom and Jerrys to finish (sits by the door, one eye open)
   2. Runs validation checks (*sniff sniff*):
-     - Spike uses Claude to auto-detect your tech stack and run the
+     - Spike uses House to auto-detect your tech stack and run the
        appropriate build, compile, lint, and type-check commands
      - Works for ANY project: TypeScript, Python, Rust, Go, C#, etc.
   3. If ALL pass -> *happy bark* "ALL CLEAR!" promotes [q] -> [x]
@@ -239,7 +278,7 @@ TASK FILE FORMAT (TASKS.md)
   puts Tom to sleep via a .worker-hibernate signal file.
 
   While hibernating:
-  - Tom does NOT call Claude -- zero token usage
+  - Tom does NOT call House -- zero token usage
   - Tom checks the signal file every 30 seconds (dreaming of mice)
   - Big Mamma keeps polling TASKS.md every 15 seconds (she never rests)
 
@@ -255,7 +294,7 @@ TASK FILE FORMAT (TASKS.md)
   If Tom crashes mid-task, tasks get stuck at [!]. Big Mamma
   detects this via process liveness checks:
 
-  1. Reads .worker-status to find Tom and Claude PIDs
+  1. Reads .worker-status to find Tom and House PIDs
   2. Checks if those PIDs are alive (cross-platform: kill -0 + ps fallback)
   3. After 16 idle cycles (~4 minutes): "THOMAS! You fell ASLEEP?!"
   4. Resets stuck [!] tasks back to [ ] (except Jerry's tasks)
@@ -268,7 +307,7 @@ TASK FILE FORMAT (TASKS.md)
   The scripts can live at a fixed location (e.g., D:/ root) and be pointed
   at any project directory:
 
-    D:/claude-start.sh --auto --location D:/Documents/MyProject
+    D:/house-start.sh --auto --location D:/Documents/MyProject
 
   What happens:
   1. Scripts resolve their own directory (SCRIPT_DIR)
@@ -282,7 +321,7 @@ TASK FILE FORMAT (TASKS.md)
 
   Closing from anywhere:
 
-    D:/claude-stop.sh --location D:/Documents/MyProject
+    D:/house-stop.sh --location D:/Documents/MyProject
 
   INTER-PROCESS COMMUNICATION
 
@@ -296,10 +335,10 @@ TASK FILE FORMAT (TASKS.md)
   .qa-status             Spike's state: idle/checking/passed/failed,
                          VALIDATED_DONE count, error details
   .worker-hibernate      Signal file: exists = Tom should nap
-  .claude-worker.pid     Claude process PID (for liveness checks)
-  .claude-start.lock     Prevents two houses from opening at once
+  .house-worker.pid     House process PID (for liveness checks)
+  .house-start.lock     Prevents two houses from opening at once
   .tasks.lock/           Directory-based mutex for TASKS.md edits
-  .house-jerries         Jerry slot count (written by claude-start.sh)
+  .house-jerries         Jerry slot count (written by house-start.sh)
   .house-jerry-specs.json  Jerry specialization mapping (slot -> role)
 
   All status files are auto-cleaned on shutdown.
@@ -307,14 +346,14 @@ TASK FILE FORMAT (TASKS.md)
 
   LOGS
 
-  claude-worker.log              Tom's diary (structured, concise)
-  claude-worker-output.log       Tom's full Claude output (verbose)
-  claude-supervisor.log          Big Mamma's ledger
-  claude-supervisor-verbose.log  Git command output (verbose)
-  claude-qa.log                  Spike's patrol report
-  claude-parallel-N.log          Jerry #N Claude output
+  house-worker.log              Tom's diary (structured, concise)
+  house-worker-output.log       Tom's full House output (verbose)
+  house-supervisor.log          Big Mamma's ledger
+  house-supervisor-verbose.log  Git command output (verbose)
+  house-qa.log                  Spike's patrol report
+  house-parallel-N.log          Jerry #N House output
 
-  When using claude-start.sh, the three main logs stream live to terminal.
+  When using house-start.sh, the three main logs stream live to terminal.
   Task descriptions longer than 10 words are truncated with (...) in logs.
 
   SAFETY
@@ -353,21 +392,21 @@ TASK FILE FORMAT (TASKS.md)
 
   STOPPING
 
-  If running via claude-start.sh:   Ctrl+C (Big Mamma: "EVERYBODY OUT!")
+  If running via house-start.sh:   Ctrl+C (Big Mamma: "EVERYBODY OUT!")
 
-  From anywhere:                    ./claude-stop.sh
-                                    ./claude-stop.sh --location D:/Projects/App
-                                    ./claude-stop.sh --force
+  From anywhere:                    ./house-stop.sh
+                                    ./house-stop.sh --location D:/Projects/App
+                                    ./house-stop.sh --force
 
 
   TROUBLESHOOTING
 
   Problem: Tom marks task [-] failed (*SPLAT*)
-  Fix:     Check claude-worker.log for details. Rewrite the task to be
+  Fix:     Check house-worker.log for details. Rewrite the task to be
            clearer, change [-] back to [ ], save. Tom will try again.
 
   Problem: Big Mamma can't push ("Can't get this out the door no-HOW")
-  Fix:     Check claude-supervisor.log and claude-supervisor-verbose.log.
+  Fix:     Check house-supervisor.log and house-supervisor-verbose.log.
            Usually means remote has new commits. Pull manually, resolve
            conflicts, then restart.
 
@@ -391,7 +430,7 @@ TASK FILE FORMAT (TASKS.md)
 
   Problem: Spike keeps failing on the same error
   Fix:     After 3 fix attempts, Spike gives up ("I'm too old for this")
-           and allows push with warnings. Check claude-qa.log.
+           and allows push with warnings. Check house-qa.log.
 
   Problem: Tasks stuck at [q] and never promoted
   Fix:     Spike may not be running. Big Mamma will auto-promote [q] -> [x]

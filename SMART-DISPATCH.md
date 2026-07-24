@@ -17,7 +17,7 @@ With naive FIFO routing:
 Three interconnected systems working together:
 
 #### 1. Pre-Flight Task Analysis 🧠
-When a section starts, Big Mamma makes **ONE Claude call** to analyze all pending tasks:
+When a section starts, Big Mamma makes **ONE AI call** to analyze all pending tasks:
 - **Complexity**: light (<1 min), medium (1-5 min), heavy (>5 min)
 - **File affinity**: which files each task will touch
 - **Conflict clusters**: groups of tasks that share files
@@ -57,8 +57,8 @@ For each free Jerry slot:
 
 | File | Change | Purpose |
 |------|--------|---------|
-| `claude-supervisor.sh` | Source dispatch lib, add analysis trigger | Enable smart routing |
-| `claude-supervisor.sh` | Replace FIFO with priority-based Tom assignment | Heavy tasks → Tom |
+| `house-supervisor.sh` | Source dispatch lib, add analysis trigger | Enable smart routing |
+| `house-supervisor.sh` | Replace FIFO with priority-based Tom assignment | Heavy tasks → Tom |
 | `lib/house-jerry.sh` | Replace FIFO with conflict-aware Jerry assignment | Zero-conflict parallelism |
 
 ---
@@ -69,15 +69,15 @@ For each free Jerry slot:
 
 When Big Mamma enters a new section (or starts):
 ```bash
-# In claude-supervisor.sh main loop:
+# In house-supervisor.sh main loop:
 if [ "$PENDING" -gt 0 ] && [ "$DISPATCH_ANALYZED_SECTION" != "$ACTIVE_SECTION_NAME" ]; then
-  analyze_task_batch "$ACTIVE_SECTION_NAME"  # 🧠 One Claude call analyzes all tasks
+  analyze_task_batch "$ACTIVE_SECTION_NAME"  # 🧠 One AI call analyzes all tasks
 fi
 ```
 
 ### Step 2: Analysis Classifies Tasks
 
-The analyzer sends all pending tasks to Claude with this prompt:
+The analyzer sends all pending tasks to the AI model with this prompt:
 ```
 Analyze each task's complexity, files it will touch, type, and estimated completion time.
 Return:
@@ -214,7 +214,7 @@ Workers: 1 Tom + 2 Jerrys
 
 Found 12 pending task(s) in section 'Backend API'
 
-🧠 Running pre-flight analysis (this will call Claude once)...
+🧠 Running pre-flight analysis (this will call AI once)...
 
 ─────────────────────────────────────────────────────────────────
 📊 SIMULATION RESULTS
@@ -269,7 +269,7 @@ For a typical 20-task section:
 
 ### Token Cost
 
-- **Analysis overhead**: 1 Claude call per section (~2,000 tokens)
+- **Analysis overhead**: 1 AI call per section (~2,000 tokens)
 - **Savings from avoided conflicts**: ~5-10 re-runs per section (~50,000 tokens)
 - **Net savings**: **~95% reduction in wasted tokens**
 
@@ -282,7 +282,7 @@ For a typical 20-task section:
 Smart dispatch is **enabled by default**. To disable:
 
 ```bash
-# In claude-supervisor.sh, comment out this line:
+# In house-supervisor.sh, comment out this line:
 # analyze_task_batch "$ACTIVE_SECTION_NAME" || true
 ```
 
@@ -291,7 +291,7 @@ Smart dispatch is **enabled by default**. To disable:
 Skip analysis for small sections:
 
 ```bash
-# In claude-supervisor.sh, add condition:
+# In house-supervisor.sh, add condition:
 if [ "$PENDING" -gt 3 ] && [ "$DISPATCH_ANALYZED_SECTION" != "$ACTIVE_SECTION_NAME" ]; then
   analyze_task_batch "$ACTIVE_SECTION_NAME"
 fi
@@ -307,7 +307,7 @@ rm .house-dispatch-cache
 
 ### Fallback Behavior
 
-If analysis fails (Claude timeout, API error), the system falls back to **conservative estimates**:
+If analysis fails (AI timeout, API error), the system falls back to **conservative estimates**:
 - All tasks marked `medium` complexity
 - No parallelism (each task solo)
 - FIFO routing
@@ -358,11 +358,11 @@ Clears all analysis data (on section change).
 
 ## Troubleshooting
 
-### Analysis Fails with Claude Timeout
+### Analysis Fails with AI Timeout
 
-**Symptom**: Logs show "Analysis failed (Claude error)"
+**Symptom**: Logs show "Analysis failed (AI error)"
 
-**Fix**: Check Claude API status, retry manually:
+**Fix**: Check AI API status, retry manually:
 ```bash
 # Clear cache and let Big Mamma retry
 rm .house-dispatch-cache
@@ -373,7 +373,7 @@ rm .house-dispatch-cache
 **Symptom**: Jerrys report merge conflicts despite smart routing
 
 **Possible causes**:
-1. **Analysis inaccurate** — Claude didn't predict file paths correctly
+1. **Analysis inaccurate** — AI didn't predict file paths correctly
 2. **Dynamic file paths** — task creates files at runtime (unknowable)
 3. **Shared configs** — `.gitignore`, `package.json` modified by multiple tasks
 
@@ -411,7 +411,7 @@ rm .house-dispatch-cache
 Allow Spike to check tasks **during** work, not after:
 - Check individual task scope (not whole project)
 - Start QA as soon as ANY task hits `[q]`
-- Sdike joins at 3+ QA items (currently 5)
+- Spike joins at 3+ QA items (currently 5)
 
 ### 2. Learning from History
 Track task duration accuracy:

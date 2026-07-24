@@ -10,11 +10,11 @@ An **intelligent pre-flight task analysis system** that transforms this from a d
 
 ### 1️⃣ Pre-Flight Task Analysis (The Brain) 🧠
 
-**Before any work starts**, Big Mamma calls Claude ONCE to analyze all pending tasks:
+**Before any work starts**, Big Mamma calls House AI ONCE to analyze all pending tasks:
 
 ```
 Input: 12 pending tasks in section "Backend API"
-Output after ONE Claude call:
+Output after ONE House AI call:
 
 Task #42: Add health endpoint
   ├─ Complexity: light (60s)
@@ -138,15 +138,15 @@ Total time: max(8, 7, 6) = 8 minutes
 ### Step 1: Section Starts
 ```bash
 Big Mamma: "New section! Let me think before I assign..."
-🧠 analyze_task_batch("Backend API")  # ONE Claude call
+🧠 analyze_task_batch("Backend API")  # ONE House AI call
 ```
 
-### Step 2: Claude Analyzes
+### Step 2: House AI Analyzes
 ```
-Claude receives:
+House AI receives:
   12 tasks with descriptions
 
-Claude returns:
+House AI returns:
   Task metadata (complexity, files, conflicts)
   
 Big Mamma builds:
@@ -220,7 +220,7 @@ SMART routing: 12.7 minutes
 
 ```
 lib/house-dispatch.sh         (~380 lines)
-  ├─ analyze_task_batch()     — Claude analysis
+  ├─ analyze_task_batch()     — House AI analysis
   ├─ detect_conflict_clusters() — File overlap detection
   ├─ can_parallelize_with()   — Conflict checker
   └─ Query functions          — Metadata getters
@@ -237,7 +237,7 @@ simulate-dispatch.sh          (~280 lines)
 ### Modified Files
 
 ```
-claude-supervisor.sh
+house-supervisor.sh
   ├─ Source house-dispatch.sh
   ├─ Trigger analysis on section start
   └─ Replace FIFO Tom assignment → Priority queue
@@ -264,7 +264,7 @@ System is designed to:
 - Optimize Jerry count dynamically
 
 ### 4. Zero-Configuration Intelligence
-No manual hints needed. Claude figures out:
+No manual hints needed. House AI figures out:
 - Which files each task will touch
 - Task complexity and duration
 - Conflict clusters automatically
@@ -278,14 +278,14 @@ Smart dispatch is **ON by default**.
 
 To disable:
 ```bash
-# In claude-supervisor.sh, comment out:
+# In house-supervisor.sh, comment out:
 # analyze_task_batch "$ACTIVE_SECTION_NAME"
 ```
 
 ### Adjust Jerry Count
 Test different parallelism levels:
 ```bash
-./claude-start.sh --jerries 4  # 4 parallel workers
+./house-start.sh --jerries 4  # 4 parallel workers
 ./simulate-dispatch.sh TASKS.md --jerries 4  # Simulate first
 ```
 
@@ -349,10 +349,10 @@ rm .house-dispatch-cache
 ./simulate-dispatch.sh TASKS.md
 
 # 2. Run with smart dispatch enabled (default)
-./claude-start.sh --jerries 2
+./house-start.sh --jerries 2
 
 # 3. Watch the logs for smart routing decisions
-tail -f claude-supervisor.log | grep "🧠"
+tail -f house-supervisor.log | grep "🧠"
 ```
 
 **See the difference yourself.**
