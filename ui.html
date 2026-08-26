@@ -501,6 +501,7 @@ html,body{height:100%;background:var(--bg-0);color:var(--text-1);font-family:var
       <button class="ai-provider-tab" data-provider="claude" onclick="selectProvider('claude')">Claude</button>
       <button class="ai-provider-tab" data-provider="gemini" onclick="selectProvider('gemini')">Gemini</button>
       <button class="ai-provider-tab" data-provider="openai" onclick="selectProvider('openai')">OpenAI-compat</button>
+      <button class="ai-provider-tab" data-provider="opencode" onclick="selectProvider('opencode')">opencode</button>
     </div>
 
     <div class="ai-section-label">Models per role</div>
@@ -1944,12 +1945,16 @@ const PROVIDER_HINTS = {
     env: 'Key saved to <code>house-model.conf</code> → auto-injected as <code>ANTHROPIC_API_KEY</code>. Alternatively set it in your shell environment.'
   },
   gemini: {
-    model: 'e.g. <code>gemini-2.0-pro</code> (planner/worker) · <code>gemini-2.0-flash</code> (jerry/qa). Leave blank for the CLI default.',
+    model: 'e.g. <code>gemini-3.1-pro-preview</code> (planner/worker) · <code>gemini-3.7-flash</code> (jerry/qa). Note the Pro id needs the <code>-preview</code> suffix. Leave blank for the CLI default.',
     env: 'Key saved to <code>house-model.conf</code> → auto-injected as <code>GEMINI_API_KEY</code>. Requires the <code>gemini</code> CLI installed.'
   },
   openai: {
     model: 'e.g. <code>gpt-4o</code> (planner/worker) · <code>gpt-4o-mini</code> (jerry/qa). Leave blank for the CLI default.',
-    env: 'Key saved to <code>house-model.conf</code> → auto-injected as <code>OPENAI_API_KEY</code>. Compatible with any OpenAI-API-shaped CLI.'
+    env: '&#9888; Deprecated: no matching CLI ships with The House and this argument shape does not match the real <code>openai</code> CLI. Use the opencode tab with an <code>openai/…</code> model instead. Key saved to <code>house-model.conf</code> → auto-injected as <code>OPENAI_API_KEY</code>. Compatible with any OpenAI-API-shaped CLI.'
+  },
+  opencode: {
+    model: 'Write models as <code>provider/model</code> — e.g. <code>google/gemini-3.7-flash</code> or <code>scaleway/glm-5.2</code>. Run <code>opencode models</code> to list every provider it knows. This is also the only route that supports a reasoning effort (<code>HOUSE_REASONING_EFFORT</code> → <code>--variant</code>); valid values are <code>none</code> | <code>low</code> | <code>medium</code> | <code>high</code>.',
+    env: 'Requires the <code>opencode</code> CLI. Credentials usually live in opencode&rsquo;s own store (<code>opencode providers</code>) — leave the key blank in that case. If set, it is injected as <code>&lt;PROVIDER&gt;_API_KEY</code> derived from the model prefix (<code>scaleway/…</code> → <code>SCALEWAY_API_KEY</code>). If role models span more than one provider, the key is NOT exported — set <code>HOUSE_API_KEY_ENV</code> to name the target variable explicitly.'
   }
 };
 
@@ -2029,7 +2034,7 @@ async function saveAiSettings() {
 
 function updateAiBadge(cfg) {
   const provider = cfg.HOUSE_PROVIDER || 'claude';
-  const label = { claude: 'Claude', gemini: 'Gemini', openai: 'OpenAI' }[provider] || provider;
+  const label = { claude: 'Claude', gemini: 'Gemini', openai: 'OpenAI', opencode: 'opencode' }[provider] || provider;
   $('ai-badge').textContent = 'Tom, Jerry & Big Mamma · ' + label + ' ⚙';
 }
 

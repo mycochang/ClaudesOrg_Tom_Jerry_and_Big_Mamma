@@ -755,7 +755,8 @@ def api_tasks_save():
 MODEL_CONF_FILE = SCRIPT_DIR / "house-model.conf"
 
 _CONF_KEYS = ["HOUSE_PROVIDER", "HOUSE_PLANNER_MODEL", "HOUSE_WORKER_MODEL",
-              "HOUSE_JERRY_MODEL", "HOUSE_QA_MODEL", "HOUSE_API_KEY", "HOUSE_BASE_URL"]
+              "HOUSE_JERRY_MODEL", "HOUSE_QA_MODEL", "HOUSE_API_KEY", "HOUSE_BASE_URL",
+              "HOUSE_API_KEY_ENV", "HOUSE_REASONING_EFFORT"]
 
 
 def _read_model_conf():

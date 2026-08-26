@@ -9,8 +9,14 @@
 # Edit the real file via the dashboard (⚙ gear icon) or directly.
 # Changes apply on next House start.
 #
-# HOUSE_PROVIDER  : claude | gemini | openai
-#                   Determines which CLI tool is invoked.
+# HOUSE_PROVIDER  : claude | gemini | openai (deprecated) | opencode
+#                   Determines which CLI tool is invoked. An unrecognised value
+#                   warns at startup and falls back to claude.
+#
+#                   openai is deprecated: no matching CLI ships with The House
+#                   and its argument shape does not match the real `openai`
+#                   CLI. Use HOUSE_PROVIDER=opencode with an `openai/...`
+#                   model instead.
 #
 # Model names are passed as-is to the CLI (--model <value>).
 # Leave blank to use the CLI's own default.
@@ -25,14 +31,18 @@
 #                   (ANTHROPIC_API_KEY, GEMINI_API_KEY, or OPENAI_API_KEY).
 #                   You can also leave this blank and export the env var yourself.
 #
-# HOUSE_BASE_URL  : Optional base URL override (e.g., proxy or local LLM gateway)
+# HOUSE_BASE_URL  : Optional base URL override (e.g., proxy or local LLM gateway).
+#                   Applies to claude and openai only — ignored (with a
+#                   startup warning) for opencode and gemini.
 #
-# Example — Gemini:
+# Example — Gemini via its own CLI (verified 2026-08-26; note the Pro id carries
+# a -preview suffix — plain `gemini-3.1-pro` returns 404). The Gemini CLI has no
+# reasoning-effort flag, so HOUSE_REASONING_EFFORT does nothing here:
 #   HOUSE_PROVIDER=gemini
-#   HOUSE_PLANNER_MODEL=gemini-3.1-pro
-#   HOUSE_WORKER_MODEL=gemini-3.1-pro
-#   HOUSE_JERRY_MODEL=gemini-3.5-flash
-#   HOUSE_QA_MODEL=gemini-3.5-flash
+#   HOUSE_PLANNER_MODEL=gemini-3.1-pro-preview
+#   HOUSE_WORKER_MODEL=gemini-3.7-flash
+#   HOUSE_JERRY_MODEL=gemini-3.7-flash
+#   HOUSE_QA_MODEL=gemini-3.7-flash
 #   HOUSE_API_KEY=AIza...your-key-here...
 #
 # Example — Claude with custom models:
@@ -41,12 +51,59 @@
 #   HOUSE_WORKER_MODEL=claude-sonnet-4-6
 #   HOUSE_JERRY_MODEL=claude-haiku-4-5-20251001
 #   HOUSE_QA_MODEL=claude-haiku-4-5-20251001
+#
+# Example — GLM 5.2 on Scaleway, via the opencode CLI:
+#   HOUSE_PROVIDER=opencode
+#   HOUSE_PLANNER_MODEL=scaleway/glm-5.2
+#   HOUSE_WORKER_MODEL=scaleway/glm-5.2
+#   HOUSE_JERRY_MODEL=scaleway/qwen3-coder-30b-a3b-instruct
+#   HOUSE_QA_MODEL=scaleway/qwen3.6-35b-a3b
+#   HOUSE_REASONING_EFFORT=medium
+#   HOUSE_API_KEY=SCW...your-scaleway-secret-key...
+#
+# The opencode provider is the general escape hatch: models are written
+# "provider/model" and any provider opencode knows works the same way — run
+# `opencode models` to list them. Credentials normally live in opencode's own
+# store (`opencode providers`), in which case HOUSE_API_KEY can stay blank.
+#
+# HOUSE_API_KEY_ENV : opencode only. Env var to receive HOUSE_API_KEY. Defaults
+#                     to <PREFIX>_API_KEY, a best-effort guess derived from the
+#                     model prefix (scaleway/glm-5.2 -> SCALEWAY_API_KEY). The
+#                     House prints which variable it exported at startup.
+#                     Correct for: scaleway, google, openrouter, groq,
+#                     cerebras, anthropic, deepseek.
+#                     Wrong for: amazon-bedrock, which needs
+#                     AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_REGION
+#                     rather than a single key — for that provider leave
+#                     HOUSE_API_KEY blank and let opencode's own credential
+#                     store handle it.
+#                     If role models span more than one provider, HOUSE_API_KEY
+#                     is NOT exported at all (The House cannot tell whose key
+#                     it is) and it warns at startup — set HOUSE_API_KEY_ENV
+#                     explicitly in that case.
+#
+# HOUSE_REASONING_EFFORT : opencode only. Passed as `--variant`. Only accepts
+#                          none | low | medium | high — anything else is
+#                          dropped at startup with a warning, since opencode
+#                          silently ignores unknown --variant values and the
+#                          model would quietly run at default effort. Not
+#                          every model accepts every level (e.g. GLM 5.2
+#                          accepts none, but gemini-3.7-flash has no "none").
+#                          Leave blank for default.
+#
+# Note: HOUSE_BASE_URL does NOT apply to opencode — it reads endpoints from
+# ~/.config/opencode/opencode.json, not the environment.
 # ──────────────────────────────────────────────────────────────────────────────
 
-HOUSE_PROVIDER=gemini
-HOUSE_PLANNER_MODEL=gemini-3.5-flash
-HOUSE_WORKER_MODEL=gemini-3.5-flash
-HOUSE_JERRY_MODEL=gemini-3.5-flash
-HOUSE_QA_MODEL=gemini-3.5-flash
+# Default: Gemini 3.7 Flash at medium reasoning effort. Routed through opencode
+# because that is the only path that can set effort — the Gemini CLI has no such
+# flag. Credentials come from opencode's own store (`opencode providers`).
+HOUSE_PROVIDER=opencode
+HOUSE_PLANNER_MODEL=google/gemini-3.7-flash
+HOUSE_WORKER_MODEL=google/gemini-3.7-flash
+HOUSE_JERRY_MODEL=google/gemini-3.7-flash
+HOUSE_QA_MODEL=google/gemini-3.7-flash
 HOUSE_API_KEY=
 HOUSE_BASE_URL=
+HOUSE_API_KEY_ENV=
+HOUSE_REASONING_EFFORT=medium
