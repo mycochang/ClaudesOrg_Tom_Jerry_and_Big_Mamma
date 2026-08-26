@@ -43,7 +43,7 @@ git commit -m "initial commit" -q
 
 # Set up TASKS.md with a simple shell-creatable task
 cat > TASKS.md <<'EOF'
-# Claude Task Queue
+# House Task Queue
 
 Tasks are processed top-to-bottom.
 - `[ ]` = pending

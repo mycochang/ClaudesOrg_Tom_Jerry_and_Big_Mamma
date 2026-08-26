@@ -8,7 +8,7 @@
     Jerry xN ............... Parallel Workers (edit the shared tree, specializable)
     Spike the Bulldog ...... QA Enforcer (nobody ships bugs on HIS watch)
 
-  Five bash scripts, a web dashboard, and one glorious household of
+  Six bash scripts, a web dashboard, and one glorious household of
   barely-controlled chaos. Self-healing, auto-pushing, parallel-executing,
   and funny about it.
 
@@ -21,8 +21,8 @@
                         Ctrl+C = Big Mamma kicks everyone out.
 
   house-worker.sh      Tom -- reads TASKS.md, pounces on the first
-                        pending task, runs House Code on it, marks it
-                        [q] for QA, repeats.
+                        pending task, runs the configured AI provider CLI (e.g.,
+                        Gemini, Claude, opencode) on it, marks it [q] for QA, repeats.
 
   house-supervisor.sh  Big Mamma -- coordinates all workers, deploys
                         up to N Jerrys on independent tasks (shared tree,
@@ -35,6 +35,9 @@
 
   house-stop.sh        Big Mamma says "EVERYBODY OUT!" -- kills all
                         processes and cleans up state files.
+
+  house-tmux.sh        📺 Tmux Dashboard -- launches the multi-agent cartoon swarm
+                        in structured windows and panes for real-time visual tracking.
 
   ui.py + ui.html       Web dashboard (Flask). Live status, log streaming,
                         task editing, Jerry specialization controls.
@@ -76,6 +79,38 @@
   - Start/Stop controls for the House
   - Multi-project support (manage multiple --location instances)
   - Auto-discovers running instances
+
+  TMUX DASHBOARD (house-tmux.sh)
+
+  The tmux dashboard gives you a structured, multi-pane terminal interface to watch the 
+  cartoon swarm in real-time. Start it with:
+
+     ./house-tmux.sh --jerries 2
+
+  Features:
+  - Automatically manages existing sessions (cleans up stale ones on startup)
+  - Window 0 ("Tasks"): Displays a live view of TASKS.md using `watch`
+  - Window 1 ("Orchestrator"):
+    - Left pane: The main orchestrator (`house-start.sh`) running in foreground
+    - Right pane: Real-time stream of Tom's raw output log (`house-worker-output.log`)
+  - Window 2 ("Jerrys"):
+    - Dynamic vertically split panes for each running Jerry worker, streaming their
+      respective `house-parallel-N.log` files
+
+  Usage:
+     ./house-tmux.sh --jerries 2
+     ./house-tmux.sh --auto --jerries 4
+
+  OPENCODE EXTENSION SKILL (moar-jerry)
+
+  The autonomous house architecture is packaged as a reusable extension skill for the 
+  Gemini and OpenCode CLIs under the name `moar-jerry`.
+
+  - Location: Sourced from `~/.gemini/extensions/moar-jerry` (or local repository config)
+  - Capability: Allows any higher-level agent to spawn, configure (e.g., specialized roles),
+    and orchestrate the full "Jerry Swarm" inside the tmux dashboard on command.
+  - Integrates seamlessly with local project environments to run independent refactoring,
+    documentation, testing, and debugging tasks in parallel.
 
 TASK FILE FORMAT (TASKS.md)
 
@@ -119,6 +154,10 @@ TASK FILE FORMAT (TASKS.md)
   ./house-start.sh --main                             Merge to main when done
   ./house-start.sh --auto --location D:/Projects/MyApp --branch feat --main
 
+  ./house-tmux.sh                                     Launch swarm inside tmux dashboard (default 2 Jerries)
+  ./house-tmux.sh --jerries 4                         Launch tmux dashboard with 4 parallel Jerries
+  ./house-tmux.sh --auto --jerries 2                  Launch tmux dashboard, skip permission prompts
+
   ./house-stop.sh                                     Big Mamma kicks everyone out
   ./house-stop.sh --force                             Big Mamma grabs the rolling pin
   ./house-stop.sh --location D:/Projects/MyApp        Close up a specific house
@@ -135,7 +174,7 @@ TASK FILE FORMAT (TASKS.md)
   ──────────────────────────────────
   1. Scans TASKS.md for the first line starting with [ ]
   2. POUNCES! Marks it [!] (in progress)
-  3. Runs: house -p "task description"
+  3. Runs: the configured AI provider CLI (e.g., gemini, claude, or opencode) with the task prompt
   4. If exit 0 -> marks [q] (ready for QA) "Tom CAUGHT it!"
      If exit != 0 -> marks [-] "*SPLAT* Tom ran into a wall!"
   5. Catches his breath for 2 seconds, then chases the next [ ] task

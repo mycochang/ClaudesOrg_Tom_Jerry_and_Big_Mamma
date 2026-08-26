@@ -261,8 +261,8 @@ run_simulation() {
   echo "Found ${#task_lines[@]} pending task(s) in section '$ACTIVE_SECTION_NAME'"
   echo ""
 
-  # Run pre-flight analysis (this uses Claude)
-  echo "🧠 Running pre-flight analysis (this will call Claude once)..."
+  # Run pre-flight analysis (this uses House AI)
+  echo "🧠 Running pre-flight analysis (this will call House AI once)..."
   if ! analyze_task_batch "$ACTIVE_SECTION_NAME"; then
     echo "ERROR: Analysis failed. Cannot simulate without task metadata."
     exit 1
@@ -361,7 +361,7 @@ run_simulation() {
   fi
 
   echo ""
-  echo "🧠 Smart routing is now ENABLED in claude-supervisor.sh"
+  echo "🧠 Smart routing is now ENABLED in house-supervisor.sh"
   echo "   To disable: comment out the analyze_task_batch() call in the supervisor"
   echo ""
 }

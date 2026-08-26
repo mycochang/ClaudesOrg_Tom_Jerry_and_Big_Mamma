@@ -13,3 +13,4 @@ house-model.conf
 
 # Conductor spec-driven development framework metadata and plans
 conductor/
+*.log.old
